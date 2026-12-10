@@ -1,0 +1,25 @@
+{
+  "name": "pandore",
+  "version": "1.0.0",
+  "description": "PDF editor, archives extractor",
+  "main": "sw.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Hypelepsia/pandore.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Hypelepsia/pandore/issues"
+  },
+  "homepage": "https://github.com/Hypelepsia/pandore#readme",
+  "private": "true",
+  "dependencies": {
+    "@formkit/auto-animate": "^0.11.0",
+    "motion": "^15.0.2"
+  }
+}
