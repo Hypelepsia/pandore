@@ -10,7 +10,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-const P = new URLSearchParams(location.search), V = P.get('v') || 'pithos', S = +(P.get('s') || 1024), T = +(P.get('t') || 0);
+const P = new URLSearchParams(location.search), V = P.get('v') || 'pithos', S = +(P.get('s') || 1024), T = +(P.get('t') || 0), ICON = P.has('icon');
 const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 R.setSize(S, S); R.setPixelRatio(1);
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.outputColorSpace = THREE.SRGBColorSpace;
@@ -133,9 +133,9 @@ function buildCoin() {
   const lid = new THREE.Mesh(new THREE.BoxGeometry(.66, .09, .05), goldPale); lid.position.set(.14, .78, .16); lid.rotation.z = -.32; g.add(lid);
   const gem = new THREE.Mesh(new THREE.IcosahedronGeometry(.11, 3), new THREE.MeshBasicMaterial({ color: 0xfff1c4, toneMapped: false })); gem.position.set(-.04, 1.0, .18); g.add(gem);
   glow(new THREE.Vector3(-.04, 1.0, .3), .55, '255,214,120', .7);
-  g.rotation.set(-.12, .42 + T * Math.PI * 2, .05); scene.add(g);
+  g.rotation.set(ICON ? -.08 : -.12, (ICON ? .2 : .42) + T * Math.PI * 2, ICON ? .02 : .05); scene.add(g);
   const pl = new THREE.PointLight(0xffd28a, 3, 6); pl.position.set(-1, 1.4, 2.5); scene.add(pl);
-  cam.position.set(0, 0, 6.6); cam.lookAt(0, 0, 0);
+  cam.position.set(0, ICON ? .05 : 0, ICON ? 5.75 : 6.6); cam.lookAt(0, ICON ? .05 : 0, 0);
 }
 
 /* ---------- 3. Elpis: a sun-orb rising out of the cracked jar, held by an orbit ---------- */

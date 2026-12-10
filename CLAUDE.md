@@ -7,3 +7,6 @@ App web (PWA) sans build : `index.html`, `css/app.css`, modules `js/*.js`. Publi
 - Tout reste sur l'appareil : aucun envoi de fichier vers un serveur.
 - Incrémenter `CACHE` dans `sw.js` à chaque mise en ligne.
 - Voir `ROADMAP.md` : proposer le « coffre administratif » quand le moment s'y prête.
+
+## Logo
+La drachme : pièce d’or frappée d’une jarre (pithos) en émail bleu nuit, gemme de lumière au couvercle. Fichiers : `icons/logo.png` (in-app, détouré), `icons/icon-*.png`, `apple-touch-icon.png`, `favicon.png`. Direction artistique : or + bleu nuit, touches de lumière.

@@ -50,7 +50,9 @@ body[data-route=home] .bartitle, body[data-route=home] .barlogo { visibility: hi
 
 /* ---------- home ---------- */
 .hero { background: var(--navy); color: var(--on-navy); padding: 4px max(20px, 5vw) 30px; display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: center; }
-.herologo { width: 64px; height: 64px; grid-row: span 2; }
+.herologo { width: 72px; height: 72px; grid-row: span 2; border-radius: 50%; animation: coin 6s ease-in-out infinite; }
+@keyframes coin { 0%,100% { transform: translateY(0) rotate(-3deg); filter: drop-shadow(0 0 6px rgb(242 183 5 / .25)); } 50% { transform: translateY(-4px) rotate(3deg); filter: drop-shadow(0 0 16px rgb(242 183 5 / .5)); } }
+@media (prefers-reduced-motion: reduce) { .herologo { animation: none; } }
 .hero h1 { margin: 0; font-size: clamp(32px, 7vw, 44px); line-height: 1.05; letter-spacing: -.02em; outline: none; }
 .hero p { margin: 4px 0 0; color: #b9c3d1; max-width: 46ch; }
 .wrap { max-width: 760px; margin: 0 auto; padding: 18px max(16px, 4vw) calc(40px + var(--safe-b)); }

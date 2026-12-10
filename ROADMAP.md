@@ -20,4 +20,4 @@ Un endroit dans l'app pour ranger ses pièces administratives et les partager en
 - Dossier de pièces justificatives avec sommaire
 
 ## En attente d'une décision
-- Logo : troisième série 3D dans `brand/logos.html` (pithos ouvert, drachme, jarre fêlée, papillon de papier). Source des rendus : `brand/3d/scene.html?v=pithos|coin|crack|butterfly`. Logo provisoire : la boîte ouverte.
+- Logo : choisi — la drachme (pièce d’or, jarre en émail bleu nuit). Icônes dans `icons/`, rendu source `brand/3d/scene.html?v=coin&icon`.
