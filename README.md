@@ -14,7 +14,7 @@ PDF editor, archives extractor. Une app web qui tourne entièrement sur l'appare
 
 ## Design
 
-60 / 30 / 10 : papier `#f5f6f8` (60 %), bleu nuit `#1b2638` (30 %), or `#f2b705` (10 %). Police Atkinson Hyperlegible Next, conçue pour la lisibilité. Propositions de logo : `brand/logos.html`.
+Thème sombre uniquement, pages PDF atténuées sans inversion. 60 / 30 / 10 : nuit `#0f141b` (60 %), bleu nuit `#1b2638` (30 %), or `#f2b705` (10 %). Police Atkinson Hyperlegible Next, conçue pour la lisibilité. Propositions de logo : `brand/logos.html`.
 
 ## Installer sur iPhone
 

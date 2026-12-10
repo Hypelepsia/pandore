@@ -1,32 +1,31 @@
-/* Pandore — 60 / 30 / 10
-   60  paper   : background and surfaces (light grey / near-black)
-   30  navy    : bars, icon tiles, text, editor chrome
+/* Pandore — dark theme only (easier on the eyes), 60 / 30 / 10
+   60  night   : background and surfaces
+   30  navy    : bars, icon tiles, editor chrome
+   PDF pages are dimmed, never inverted.
    10  gold    : primary actions, selection, the logo's spark
    Type: Atkinson Hyperlegible Next, designed for low-vision readers. */
 :root {
-  color-scheme: light dark;
-  --paper: light-dark(#f5f6f8, #0f141b);
-  --surface: light-dark(#ffffff, #18202b);
+  color-scheme: dark;
+  --paper: #0f141b;
+  --surface: #18202b;
   --navy: #1b2638;
-  --navy-2: light-dark(#26344c, #222e42);
-  --on-navy: #f5f6f8;
+  --navy-2: #2a3850;
+  --on-navy: #dfe5ee;
   --gold: #f2b705;
   --gold-2: #ffc933;
   --on-gold: #1b2638;
-  --text: light-dark(#1b2638, #e9edf3);
-  --muted: light-dark(#566173, #a6b0be);
-  --line: light-dark(#dde1e7, #2a3546);
-  --focus: light-dark(#1b2638, #f2b705);
-  --ok: light-dark(#1f6f43, #7bd49d);
-  --err: light-dark(#a4261b, #ff9b8f);
+  --text: #dfe5ee;
+  --muted: #a6b0be;
+  --line: #2a3546;
+  --focus: #f2b705;
+  --ok: #7bd49d;
+  --err: #ff9b8f;
   --r: 14px;
   --shadow: 0 1px 2px rgb(15 20 27 / .06), 0 4px 14px rgb(15 20 27 / .06);
   --font: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
-:root[data-theme=light] { color-scheme: light; }
-:root[data-theme=dark] { color-scheme: dark; }
 * { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: var(--text); font: 17px/1.5 var(--font); overflow-x: clip; -webkit-tap-highlight-color: transparent; caret-color: var(--navy); }
@@ -53,7 +52,7 @@ body[data-route=home] .bartitle, body[data-route=home] .barlogo { visibility: hi
 .hero { background: var(--navy); color: var(--on-navy); padding: 4px max(20px, 5vw) 30px; display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: center; }
 .herologo { width: 64px; height: 64px; grid-row: span 2; }
 .hero h1 { margin: 0; font-size: clamp(32px, 7vw, 44px); line-height: 1.05; letter-spacing: -.02em; outline: none; }
-.hero p { margin: 4px 0 0; color: #c9d1dd; max-width: 46ch; }
+.hero p { margin: 4px 0 0; color: #b9c3d1; max-width: 46ch; }
 .wrap { max-width: 760px; margin: 0 auto; padding: 18px max(16px, 4vw) calc(40px + var(--safe-b)); }
 .group { margin: 22px 4px 8px; font-size: 15px; font-weight: 700; color: var(--muted); }
 .menu { list-style: none; margin: 0 0 14px; padding: 0; background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
@@ -125,7 +124,7 @@ input[type=range] { accent-color: var(--navy); min-height: 44px; }
 .nm { flex: 1; overflow-wrap: anywhere; font-size: 16px; }
 .nm small { display: block; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .sigitem { display: flex; align-items: center; gap: 12px; padding: 10px 12px; }
-.sigitem img { width: 120px; height: 56px; object-fit: contain; background: #fff; border-radius: 8px; border: 1px solid var(--line); }
+.sigitem img { width: 120px; height: 56px; object-fit: contain; background: #cfd5de; border-radius: 8px; border: 1px solid var(--line); }
 .sigitem span { flex: 1; }
 
 /* compress result */
@@ -143,7 +142,7 @@ input[type=range] { accent-color: var(--navy); min-height: 44px; }
 .cropbox polygon { fill: color-mix(in srgb, var(--gold) 18%, transparent); stroke: var(--gold); stroke-width: .6; vector-effect: non-scaling-stroke; }
 .handle { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 0; background: none; cursor: grab; touch-action: none; }
 .handle::after { content: ''; position: absolute; inset: 12px; border-radius: 50%; background: var(--gold); border: 3px solid var(--navy); box-shadow: 0 1px 4px rgb(0 0 0 / .35); }
-.preview { display: block; max-width: 100%; max-height: 52vh; margin: 0 auto; background: #fff; border-radius: 6px; box-shadow: var(--shadow); }
+.preview { display: block; max-width: 100%; max-height: 52vh; margin: 0 auto; background: #d1d1d1; border-radius: 6px; box-shadow: var(--shadow); }
 .segs { display: flex; margin-top: 12px; padding: 3px; gap: 3px; background: var(--paper); border-radius: 12px; }
 .seg { flex: 1; min-height: 40px; border: 0; border-radius: 9px; background: none; font-weight: 700; font-size: 15px; cursor: pointer; }
 .seg[aria-pressed=true] { background: var(--navy); color: var(--on-navy); }
@@ -162,10 +161,10 @@ dialog::backdrop { background: rgb(15 20 27 / .55); }
 .padhead h2 { margin: 0; font-size: 20px; }
 .padrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; }
 .padrow .btn.pri { margin-left: auto; }
-.padwrap { position: relative; height: min(240px, 38dvh); border-radius: 12px; background: #fff; border: 1.5px solid var(--line); }
-.padwrap::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: 26%; border-bottom: 1.5px dashed #c5ccd6; pointer-events: none; }
+.padwrap { position: relative; height: min(240px, 38dvh); border-radius: 12px; background: #cfd5de; border: 1.5px solid var(--line); }
+.padwrap::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: 26%; border-bottom: 1.5px dashed #8d97a6; pointer-events: none; }
 #padcv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; border-radius: 12px; }
-#padempty { position: absolute; inset: auto 0 34% 0; margin: 0; text-align: center; color: #6b7585; pointer-events: none; padding: 0 16px; }
+#padempty { position: absolute; inset: auto 0 34% 0; margin: 0; text-align: center; color: #4a5465; pointer-events: none; padding: 0 16px; }
 .inks { display: flex; gap: 8px; }
 .inks button, .sw button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); background: var(--c); cursor: pointer; padding: 0; }
 .inks button[aria-pressed=true], .sw button[aria-pressed=true] { outline: 3px solid var(--gold); outline-offset: 2px; }
@@ -187,7 +186,7 @@ dialog::backdrop { background: rgb(15 20 27 / .55); }
 .tl:disabled { opacity: .4; cursor: default; }
 .sep { flex: none; width: 1px; height: 24px; background: rgb(255 255 255 / .2); }
 .siglist { display: flex; gap: 6px; flex: none; }
-.sigchip { width: 84px; height: 40px; padding: 2px; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; cursor: pointer; }
+.sigchip { width: 84px; height: 40px; padding: 2px; border: 1.5px solid var(--line); border-radius: 9px; background: #cfd5de; cursor: pointer; }
 .sigchip img { width: 100%; height: 100%; object-fit: contain; }
 .sigchip[aria-pressed=true] { outline: 3px solid var(--gold); outline-offset: 1px; }
 .vmsg { margin: 0; padding: 6px 12px; font-size: 15px; background: var(--surface); border-bottom: 1px solid var(--line); }
@@ -200,9 +199,9 @@ dialog::backdrop { background: rgb(15 20 27 / .55); }
 .chips { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 8px; scrollbar-width: none; }
 .chips button { flex: none; min-height: 38px; padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--paper); font-size: 15px; cursor: pointer; white-space: nowrap; }
 .chips button:hover { border-color: var(--navy-2); }
-#scroll { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; background: light-dark(#d5d9e0, #090c11); position: relative; }
+#scroll { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; background: #090c11; position: relative; }
 #pagesWrap { display: inline-flex; flex-direction: column; align-items: center; gap: 16px; min-width: 100%; padding: 16px 16px calc(90px + var(--safe-b)); }
-.dp { position: relative; flex: none; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .18), 0 6px 18px rgb(0 0 0 / .08); }
+.dp { position: relative; flex: none; background: #d1d1d1; box-shadow: 0 1px 3px rgb(0 0 0 / .18), 0 6px 18px rgb(0 0 0 / .08); }
 .dp canvas, .dp svg, .dp .fl { position: absolute; inset: 0; width: 100%; height: 100%; }
 .dp .fl { pointer-events: none; }
 #scroll[data-tool=pan] .dp .fl { pointer-events: auto; }
@@ -234,3 +233,7 @@ select.ff { padding: 0 .2em; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
 @media (min-width: 700px) { .hero { padding-top: 18px; } }
+
+/* Dim white PDF pages and previews in the dark theme (no colour inversion). */
+.dp canvas, .pg canvas, .preview, .shot .th img, .cropbox canvas, .thumb img { filter: brightness(var(--dim, .82)); }
+body.bright { --dim: 1; }

@@ -1,5 +1,5 @@
 // Cache-first service worker: the app works offline after the first visit.
-const CACHE = 'pandore-v2';
+const CACHE = 'pandore-v3';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/app.js', './js/core.js', './js/editor.js', './js/sigs.js', './js/zip.js', './js/make.js', './js/compress.js', './js/scan.js', './icons/icon.svg', './icons/apple-touch-icon.png',
