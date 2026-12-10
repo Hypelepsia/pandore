@@ -1,6 +1,8 @@
 // Home (import first), the file screen (actions in a pyramid) and the wallet.
 import { $, esc, fmtSize, icon, say, saveMany, onSave, dropzone, goto, go, route, back } from './core.js';
-import { CATS, catOf, all, del, update, keep, inspect, fileOf } from './vault.js';
+import { CATS, catOf, all, get, del, update, keep, inspect, fileOf } from './vault.js';
+import { detectExpiry, expLabel, expLevel, daysLeft } from './expiry.js';
+import { lockOn, isOpen, lockNow, lockAvailable, enableLock, unlock, disableLock } from './lock.js';
 import { openPdfs } from './editor.js';
 import { addFiles } from './make.js';
 import { pick } from './compress.js';
@@ -42,7 +44,7 @@ async function importFiles(fs) {
   lot = { files: fs, infos, recs };
   await goto('fichier');
 }
-function openRec(r) { lot = { files: [fileOf(r)], infos: [r], recs: [r] }; goto('fichier'); }
+function openRec(r) { if (r.cat && !isOpen()) { wcat = r.cat; return go('portefeuille'); } lot = { files: [fileOf(r)], infos: [r], recs: [r] }; goto('fichier'); }
 
 /* ---------- file screen ---------- */
 const run = (to, fn) => async () => { closeSheet(); await goto(to); fn(); };
@@ -86,7 +88,7 @@ function renderFile() {
   $('fmoreh').hidden = !M.length;
   $('fprim').onclick = e => { const b = e.target.closest('[data-k]'); b && P[+b.dataset.k.slice(1)][3](); };
   $('fmore').onclick = e => { const b = e.target.closest('[data-k]'); b && M[+b.dataset.k.slice(1)][3](); };
-  say($('fmsg'), '');
+  renderExp(); say($('fmsg'), '');
 }
 async function shareLot() { quiet = true; try { await saveMany(lot.files.map(f => [f.name, f]), $('fmsg')); } finally { quiet = false; } }
 async function removeLot() {
@@ -99,13 +101,50 @@ function chooseCat() {
       const b = e.target.closest('[data-c]'); if (!b) return;
       const c = b.dataset.c;
       for (let k = 0; k < lot.files.length; k++) lot.recs[k] = lot.recs[k] ? await update(lot.recs[k].id, { cat: c }) : await keep(lot.files[k], c, lot.infos[k]);
-      closeSheet(); renderFile(); say($('fmsg'), 'Rangé dans ' + catOf(c)[1] + '.', 'ok');
+      closeSheet(); lot.recs.forEach(r => r && !r.expScanned && scanExp(r)); renderFile(); say($('fmsg'), 'Rangé dans ' + catOf(c)[1] + '.', 'ok');
     };
   });
 }
 
+/* ---------- expiry date: read on the document, editable ---------- */
+const pending = new Set(); let pumping = false;
+function scanExp(r) { if (pending.has(r.id)) return; pending.add(r.id); pump(); }
+async function pump() {
+  if (pumping) return; pumping = true;
+  for (const id of pending) {
+    const r = await get(id).catch(() => null);
+    if (r?.cat) { try { const d = await detectExpiry(r); await update(id, { exp: d || '', expAuto: !!d, expScanned: true, expErr: false }); } catch (e) { await update(id, { expErr: true }); } }
+    pending.delete(id); refresh();
+  }
+  pumping = false;
+}
+function refresh() {
+  const h = location.hash.slice(1);
+  if (h === 'portefeuille') renderWallet();
+  else if (h === 'fichier' && lot?.recs[0]?.cat) get(lot.recs[0].id).then(r => { if (r) { lot.recs[0] = r; renderExp(); } });
+  else if (!h) renderHome();
+}
+function renderExp() {
+  const el = $('fexp'), r = lot?.recs[0];
+  if (!r?.cat || lot.files.length > 1) { el.hidden = true; return; }
+  if (!r.exp && !r.expScanned && !r.expErr) scanExp(r);
+  el.hidden = false;
+  el.innerHTML = r.exp ? `<span class="dot ${expLevel(r.exp)}"></span><span class="et"><b>${esc(expLabel(r.exp))}</b>${r.expAuto ? '<small>Lue sur le document : vérifie-la.</small>' : ''}</span><button class="btn sm" data-x="edit">Modifier</button>`
+    : pending.has(r.id) ? `<span class="spin" aria-hidden="true"></span><span class="et"><b>Recherche de la date d’expiration…</b><small>Lecture du document, sur le téléphone.</small></span>`
+    : r.expErr ? `<span class="dot"></span><span class="et"><b>Lecture impossible</b><small>Il faut Internet la première fois.</small></span><button class="btn sm" data-x="retry">Réessayer</button><button class="btn sm" data-x="edit">Saisir</button>`
+    : `<span class="dot"></span><span class="et"><b>Pas de date d’expiration trouvée</b></span><button class="btn sm" data-x="edit">Ajouter</button>`;
+  el.onclick = e => { const x = e.target.closest('[data-x]')?.dataset.x; if (x === 'edit') editExp(r); if (x === 'retry') { r.expErr = false; scanExp(r); renderExp(); } };
+}
+function editExp(r) {
+  sheet(`<h2 class="bsh">Date d’expiration</h2><label class="field">${esc(r.name)}<input type="date" id="expd" value="${r.exp || ''}"></label><div class="actions"><button class="btn" id="expnone">Pas de date</button><button class="btn pri" id="expok">Enregistrer</button></div>`, el => {
+    const done = async v => { lot.recs[0] = await update(r.id, { exp: v, expAuto: false, expScanned: true, expErr: false }); closeSheet(); renderExp(); };
+    el.querySelector('#expok').onclick = () => done(el.querySelector('#expd').value);
+    el.querySelector('#expnone').onclick = () => done('');
+  });
+}
+
 /* ---------- home ---------- */
-const row = r => `<li><button class="frow" data-id="${r.id}"><span class="thumb sm">${r.thumb ? `<img src="${r.thumb}" alt="">` : icon(r.kind === 'zip' ? 'zip' : 'doc')}</span><span class="fr"><b>${esc(r.name)}</b><small>${esc((r.cat ? catOf(r.cat)[1] + ' · ' : '') + ago(r.added) + ' · ' + fmtSize(r.size))}</small></span></button>${r.cat ? `<button class="iconbtn" data-share="${r.id}" aria-label="Partager ${esc(r.name)}">${icon('share')}</button>` : ''}</li>`;
+const row = r => `<li><button class="frow" data-id="${r.id}"><span class="thumb sm">${r.thumb ? `<img src="${r.thumb}" alt="">` : icon(r.kind === 'zip' ? 'zip' : 'doc')}</span><span class="fr"><b>${esc(r.name)}</b><small>${r.exp ? `<span class="dot ${expLevel(r.exp)}"></span>${esc(expLabel(r.exp))}` : esc((r.cat ? catOf(r.cat)[1] + ' · ' : '') + ago(r.added) + ' · ' + fmtSize(r.size))}</small></span></button>${r.cat ? `<button class="iconbtn" data-share="${r.id}" aria-label="Partager ${esc(r.name)}">${icon('share')}</button>` : ''}</li>`;
 let cache = [];
 async function bindList(ul) {
   ul.onclick = async e => {
@@ -118,11 +157,19 @@ async function renderHome() {
   cache = await all().catch(() => []);
   const rec = cache.filter(r => !r.cat).slice(0, 5), cnt = k => cache.filter(r => r.cat === k).length;
   $('hrec').hidden = !rec.length; $('hrecl').innerHTML = rec.map(row).join('');
+  const soon = cache.filter(r => r.cat && r.exp && daysLeft(r.exp) <= 60).sort((a, b) => a.exp < b.exp ? -1 : 1);
+  $('halert').innerHTML = !soon.length ? '' : isOpen()
+    ? soon.slice(0, 3).map(r => `<button class="alert ${expLevel(r.exp)}" data-id="${r.id}">${icon('clock')}<span><b>${esc(r.name)}</b><small>${esc(expLabel(r.exp))}</small></span></button>`).join('')
+    : `<a class="alert warn" href="#portefeuille">${icon('clock')}<span><b>${soon.length} document${soon.length > 1 ? 's' : ''} à renouveler</b><small>Déverrouille le portefeuille pour voir</small></span></a>`;
   const total = cache.filter(r => r.cat).length;
   $('hwsum').textContent = total ? total + ' document' + (total > 1 ? 's' : '') : 'Vide pour l’instant';
   $('hcats').innerHTML = CATS.map(([k, n, ic], j) => `<button class="cat${cnt(k) ? ' has' : ''}" data-c="${k}" style="--k:${j}">${icon(ic)}<span>${n}</span><em>${cnt(k) || ''}</em></button>`).join('');
 }
 function renderWallet() {
+  const locked = !isOpen();
+  $('wlock').hidden = !locked; $('wbody').hidden = locked;
+  if (locked) return;
+  lockAvailable().then(ok => { $('wlockrow').hidden = !ok; $('wlockset').textContent = lockOn() ? 'Retirer le verrou Face ID' : 'Protéger avec Face ID'; $('wlocknow').hidden = !lockOn(); });
   all().then(l => {
     cache = l; const docs = l.filter(r => r.cat), cnt = k => docs.filter(r => r.cat === k).length;
     $('wcats').innerHTML = [['', 'Tout', 'wallet'], ...CATS].map(([k, n]) => `<button class="chip" aria-pressed="${k === wcat}" data-c="${k}">${n}${(k ? cnt(k) : docs.length) ? ` <em>${k ? cnt(k) : docs.length}</em>` : ''}</button>`).join('');
@@ -136,14 +183,14 @@ function renderWallet() {
 async function walletAdd(fs) {
   if (!wcat) { lot = { files: fs, infos: await Promise.all(fs.map(inspect)), recs: fs.map(() => null) }; return chooseCatThen(); }
   say($('wmsg'), 'Rangement…', 'busy');
-  for (const f of fs) await keep(f, wcat);
+  for (const f of fs) { const r = await keep(f, wcat); r && scanExp(r); }
   say($('wmsg'), fs.length > 1 ? fs.length + ' documents ajoutés.' : 'Ajouté.', 'ok'); renderWallet();
 }
 function chooseCatThen() {
   sheet(`<h2 class="bsh">Quelle catégorie ?</h2><div class="catgrid">${CATS.map(([k, n, ic]) => `<button class="catb" data-c="${k}">${icon(ic)}<span>${n}</span></button>`).join('')}</div>`, el => {
     el.querySelector('.catgrid').onclick = async e => {
       const b = e.target.closest('[data-c]'); if (!b) return;
-      for (let k = 0; k < lot.files.length; k++) await keep(lot.files[k], b.dataset.c, lot.infos[k]);
+      for (let k = 0; k < lot.files.length; k++) { const r = await keep(lot.files[k], b.dataset.c, lot.infos[k]); r && scanExp(r); }
       closeSheet(); wcat = b.dataset.c; renderWallet(); say($('wmsg'), 'Ajouté dans ' + catOf(wcat)[1] + '.', 'ok');
     };
   });
@@ -165,6 +212,17 @@ export function initHome() {
   $('wcats').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { wcat = b.dataset.c; renderWallet(); } };
   const win = $('win'); win.addEventListener('change', () => { const fs = [...win.files]; win.value = ''; fs.length && walletAdd(fs); });
   bindList($('hrecl')); bindList($('wlist'));
+  $('halert').onclick = e => { const b = e.target.closest('[data-id]'); if (b) get(b.dataset.id).then(r => r && openRec(r)); };
+  $('wunlock').onclick = () => unlock().then(() => { say($('wlmsg'), ''); renderWallet(); }).catch(() => say($('wlmsg'), 'Pas déverrouillé. Réessaie.', 'err'));
+  $('wlocknow').onclick = () => { lockNow(); renderWallet(); };
+  $('wlockset').onclick = async () => {
+    try {
+      if (lockOn()) { disableLock(); say($('wmsg'), 'Verrou retiré.', 'ok'); }
+      else { await enableLock(); say($('wmsg'), 'Portefeuille protégé par Face ID.', 'ok'); }
+    } catch (e) { say($('wmsg'), 'Face ID n’a pas été activé.', 'err'); }
+    renderWallet();
+  };
+  addEventListener('pandore:locked', () => { const h = location.hash.slice(1); if (h === 'portefeuille') renderWallet(); else if (h === 'fichier' && lot?.recs[0]?.cat) { lot = null; go('portefeuille'); } else if (!h) renderHome(); });
   bs().addEventListener('click', e => { if (e.target === bs()) closeSheet(); });
   $('bsx').onclick = closeSheet;
   addEventListener('hashchange', () => { closeSheet(); if (!location.hash.slice(1)) renderHome(); });

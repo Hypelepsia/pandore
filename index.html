@@ -73,6 +73,9 @@
 <symbol id="i-family" viewBox="0 0 24 24"><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><path d="M3.5 19c.5-3.5 2.3-5.5 4.5-5.5s4 2 4.5 5.5M11.5 19c.5-3.5 2.3-5.5 4.5-5.5s4 2 4.5 5.5"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/></symbol>
 <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-face" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16c1.5 1 3.5 1 5 0"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
 </defs>
 </svg>
 
@@ -96,6 +99,7 @@
 </label>
 <label class="scanbtn"><svg class="i"><use href="#i-camera"/></svg><span><b>Scanner une feuille</b><small>Ouvre l’appareil photo</small></span><input type="file" id="hcam" accept="image/*" capture="environment"></label>
 <p class="msg" id="hmsg" role="status" aria-live="polite"></p>
+<div class="alerts" id="halert"></div>
 
 <div class="sechead"><h2>Mon portefeuille</h2><a href="#portefeuille" id="hwall"><span id="hwsum"></span><svg class="i sm"><use href="#i-chev"/></svg></a></div>
 <div class="cats" id="hcats"></div>
@@ -114,6 +118,7 @@
 <section id="v-file" hidden>
 <div class="wrap">
 <div class="fhead"><div class="fthumbs" id="fthumbs"></div><div class="fti"><h1 class="vh1" id="fname" tabindex="-1"></h1><p class="fmeta" id="fmeta"></p></div></div>
+<div class="exp" id="fexp" hidden></div>
 <div class="prim" id="fprim"></div>
 <h2 class="group" id="fmoreh">Autres actions</h2>
 <div class="minis" id="fmore"></div>
@@ -125,11 +130,20 @@
 <section id="v-wallet" hidden>
 <div class="wrap">
 <h1 class="sr" tabindex="-1">Mon portefeuille</h1>
+<div class="lockscr" id="wlock" hidden>
+<img src="icons/logo.png" alt="" class="lockcoin">
+<h2>Portefeuille verrouillé</h2>
+<button class="btn pri big" id="wunlock"><svg class="i"><use href="#i-face"/></svg>Déverrouiller avec Face ID</button>
+<p class="msg" id="wlmsg" role="status" aria-live="polite"></p>
+</div>
+<div id="wbody">
 <div class="chips" id="wcats" role="group" aria-label="Catégories"></div>
 <ul class="files" id="wlist"></ul>
 <p class="empty" id="wempty"></p>
 <label class="btn pri big wadd"><svg class="i"><use href="#i-plus"/></svg><span id="waddl">Ajouter un document</span><input type="file" id="win" multiple></label>
 <p class="msg" id="wmsg" role="status" aria-live="polite"></p>
+<div class="lockrow" id="wlockrow" hidden><svg class="i"><use href="#i-face"/></svg><button class="btn ghost sm" id="wlockset"></button><button class="btn sm" id="wlocknow"><svg class="i sm"><use href="#i-lock"/></svg>Verrouiller</button></div>
+</div>
 </div>
 </section>
 

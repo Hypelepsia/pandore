@@ -2,15 +2,9 @@
 
 ## À proposer au bon moment
 
-### Portefeuille (base faite)
-Fait : accueil « ajouter un document » → actions proposées selon le fichier ; récents gardés sur l'appareil ; portefeuille par catégories (IndexedDB), partage en une touche.
-Reste à faire :
-Un endroit dans l'app pour ranger ses pièces administratives et les partager en deux gestes.
-- Pièces : carte d'identité / passeport, carte Vitale, attestation d'assurance, justificatif de domicile, RIB, avis d'imposition, etc.
-- Ajout depuis le scanner, une photo ou un fichier ; catégories et date d'expiration (rappel avant échéance).
-- Partage rapide via le menu de partage iOS : une pièce ou un lot (ex. « dossier location »), en PDF compressé sous une taille donnée.
-- Stockage sur l'appareil uniquement (IndexedDB), chiffré, verrouillé par code ou Face ID (WebAuthn) ; export/sauvegarde chiffrée possible.
-- Option : filigrane « Copie réservée à … » ajouté au moment du partage.
+### Portefeuille (fait)
+Accueil « ajouter un document » → actions selon le fichier ; récents gardés sur l'appareil ; portefeuille par catégories (IndexedDB), partage en une touche ; date d'expiration lue sur le document (texte du PDF, zone MRZ, OCR Tesseract français) avec alertes sur l'accueil (≤ 60 jours) ; verrou Face ID (clé d'accès WebAuthn, reverrouillage après 1 min hors de l'app).
+Pistes : chiffrement des fichiers avec la clé Face ID (extension PRF), filigrane « Copie réservée à … » au partage. Pas de dossiers (refusé).
 
 ## Idées déjà proposées, pas encore faites
 - Reconnaissance du texte (OCR, français) sur les scans
