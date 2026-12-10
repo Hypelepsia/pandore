@@ -61,40 +61,75 @@
 <symbol id="i-wand" viewBox="0 0 24 24"><path d="M4 20L16 8M14 6l4 4M18 3v3M16.5 4.5h3M7 4v2M6 5h2M20 13v2M19 14h2"/></symbol>
 <symbol id="i-ini" viewBox="0 0 24 24"><path d="M5 16c2-6 4-9 5-9s-1 8 1 8 3-5 4-5 0 5 2 5M4 20h16"/></symbol>
 
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h12v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.3"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
+<symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M4 17v-5l2.2-5h11.6L20 12v5zM4 12h16M6 17v2M18 17v2"/><circle cx="8" cy="14.5" r=".8"/><circle cx="16" cy="14.5" r=".8"/></symbol>
+<symbol id="i-health" viewBox="0 0 24 24"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/><path d="M9.5 11h5M12 8.5v5"/></symbol>
+<symbol id="i-tax" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 14l6-6"/><circle cx="9.5" cy="8.5" r="1"/><circle cx="14.5" cy="13.5" r="1"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></symbol>
+<symbol id="i-work" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/></symbol>
+<symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></symbol>
+<symbol id="i-family" viewBox="0 0 24 24"><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><path d="M3.5 19c.5-3.5 2.3-5.5 4.5-5.5s4 2 4.5 5.5M11.5 19c.5-3.5 2.3-5.5 4.5-5.5s4 2 4.5 5.5"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
 </defs>
 </svg>
 
 <header class="bar">
 <button class="iconbtn" id="back" aria-label="Retour" hidden><svg class="i"><use href="#i-back"/></svg></button>
+<a class="brand" href="#" aria-label="Accueil"><img class="barlogo" src="icons/logo.png" alt=""></a>
 <p class="bartitle" id="apptitle">Pandore</p>
-<img class="barlogo" src="icons/logo.png" alt="">
+<a class="iconbtn" href="#signatures" aria-label="Signatures et infos"><svg class="i"><use href="#i-user"/></svg></a>
 </header>
 
 <main>
 <!-- Home -->
 <section id="v-home">
-<div class="hero">
-<img class="herologo" src="icons/logo.png" alt="">
-<h1 tabindex="-1">Pandore</h1>
-<p>Tes documents, réglés sur ton téléphone. Rien n’est envoyé en ligne.</p>
+<div class="wrap home">
+<h1 class="sr" tabindex="-1">Pandore</h1>
+<label class="import" id="hdrop" tabindex="0">
+<span class="import-ic"><svg class="i"><use href="#i-upload"/></svg></span>
+<b>Ajouter un document</b>
+<span>Photo, PDF, zip… Pandore te propose quoi en faire.</span>
+<input type="file" id="hin" multiple>
+</label>
+<label class="scanbtn"><svg class="i"><use href="#i-camera"/></svg><span><b>Scanner une feuille</b><small>Ouvre l’appareil photo</small></span><input type="file" id="hcam" accept="image/*" capture="environment"></label>
+<p class="msg" id="hmsg" role="status" aria-live="polite"></p>
+
+<div class="sechead"><h2>Mon portefeuille</h2><a href="#portefeuille" id="hwall"><span id="hwsum"></span><svg class="i sm"><use href="#i-chev"/></svg></a></div>
+<div class="cats" id="hcats"></div>
+
+<div id="hrec" hidden>
+<div class="sechead"><h2>Récents</h2></div>
+<ul class="files" id="hrecl"></ul>
 </div>
+
+<div class="sechead"><h2>Ce que Pandore sait faire</h2></div>
+<div class="caps" id="hcaps"></div>
+</div>
+</section>
+
+<!-- File: actions for what was just imported -->
+<section id="v-file" hidden>
 <div class="wrap">
-<h2 class="group">Démarches</h2>
-<ul class="menu">
-<li><a href="#scanner"><span class="tile"><svg class="i"><use href="#i-scan"/></svg></span><span><b>Scanner un document</b><small>Photo, recadrage, PDF net</small></span><svg class="i chev"><use href="#i-chev"/></svg></a></li>
-<li><a href="#remplir"><span class="tile"><svg class="i"><use href="#i-form"/></svg></span><span><b>Remplir un formulaire</b><small>Cerfa et PDF à champs</small></span><svg class="i chev"><use href="#i-chev"/></svg></a></li>
-<li><a href="#signer"><span class="tile"><svg class="i"><use href="#i-sign"/></svg></span><span><b>Signer un document</b><small>Signature, paraphe, « Lu et approuvé »</small></span><svg class="i chev"><use href="#i-chev"/></svg></a></li>
-<li><a href="#compresser"><span class="tile"><svg class="i"><use href="#i-compress"/></svg></span><span><b>Compresser</b><small>Passer sous la limite d’un site</small></span><svg class="i chev"><use href="#i-chev"/></svg></a></li>
-</ul>
-<h2 class="group">Fichiers</h2>
-<ul class="menu">
-<li><a href="#editer"><span class="tile"><svg class="i"><use href="#i-edit"/></svg></span><span><b>Éditer un PDF</b><small>Texte, surlignage, pages</small></span><svg class="i chev"><use href="#i-chev"/></svg></a></li>
-<li><a href="#creer"><span class="tile"><svg class="i"><use href="#i-newdoc"/></svg></span><span><b>Créer un PDF</b><small>Depuis des photos, textes ou PDF</small></span><svg class="i chev"><use href="#i-chev"/></svg></a></li>
-<li><a href="#dezipper"><span class="tile"><svg class="i"><use href="#i-zip"/></svg></span><span><b>Dézipper</b><small>Ouvrir une archive .zip</small></span><svg class="i chev"><use href="#i-chev"/></svg></a></li>
-</ul>
-<ul class="menu">
-<li><a href="#signatures"><span class="tile"><svg class="i"><use href="#i-card"/></svg></span><span><b>Signatures et infos</b><small>Signature, paraphe, nom et ville</small></span><svg class="i chev"><use href="#i-chev"/></svg></a></li>
-</ul>
+<div class="fhead"><div class="fthumbs" id="fthumbs"></div><div class="fti"><h1 class="vh1" id="fname" tabindex="-1"></h1><p class="fmeta" id="fmeta"></p></div></div>
+<div class="prim" id="fprim"></div>
+<h2 class="group" id="fmoreh">Autres actions</h2>
+<div class="minis" id="fmore"></div>
+<p class="msg" id="fmsg" role="status" aria-live="polite"></p>
+</div>
+</section>
+
+<!-- Wallet -->
+<section id="v-wallet" hidden>
+<div class="wrap">
+<h1 class="sr" tabindex="-1">Mon portefeuille</h1>
+<div class="chips" id="wcats" role="group" aria-label="Catégories"></div>
+<ul class="files" id="wlist"></ul>
+<p class="empty" id="wempty"></p>
+<label class="btn pri big wadd"><svg class="i"><use href="#i-plus"/></svg><span id="waddl">Ajouter un document</span><input type="file" id="win" multiple></label>
+<p class="msg" id="wmsg" role="status" aria-live="polite"></p>
 </div>
 </section>
 
@@ -216,6 +251,7 @@
 </main>
 
 <!-- Signature pad -->
+<dialog id="bs" class="bsheet" aria-label="Options"><button class="iconbtn bsx" id="bsx" aria-label="Fermer"><svg class="i"><use href="#i-close"/></svg></button><div id="bsc"></div></dialog>
 <dialog id="pad" aria-labelledby="padtitle">
 <form method="dialog" class="padhead"><h2 id="padtitle">Nouvelle signature</h2><button class="iconbtn" id="padcancel" aria-label="Fermer" type="button"><svg class="i"><use href="#i-close"/></svg></button></form>
 <div class="padrow">

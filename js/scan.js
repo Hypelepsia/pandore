@@ -6,12 +6,12 @@ let shots = [], cur = -1;
 const M = () => $('smsg2');
 const FILTERS = [['doc', 'Document'], ['color', 'Couleur'], ['orig', 'Original']];
 
+export async function addShots(fs) {
+  for (const f of fs) await addShot(f);
+  if (fs.length) edit(shots.length - fs.length);
+}
 export function initScan() {
-  for (const id of ['scam', 'simp']) $(id).addEventListener('change', async e => {
-    const fs = [...e.target.files]; e.target.value = '';
-    for (const f of fs) await addShot(f);
-    if (fs.length) edit(shots.length - fs.length);
-  });
+  for (const id of ['scam', 'simp']) $(id).addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; addShots(fs); });
   $('sfilters').innerHTML = FILTERS.map(([k, n]) => `<button class="seg" data-f="${k}">${n}</button>`).join('');
   $('sfilters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b && cur >= 0) { shots[cur].filter = b.dataset.f; preview(); } });
   $('srot').addEventListener('click', () => { if (cur < 0) return; const s = shots[cur]; s.rot = (s.rot + 90) % 360; preview(); });

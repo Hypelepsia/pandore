@@ -11,7 +11,7 @@ export function initCompress() {
   $('cgo').addEventListener('click', run);
   $('csave').addEventListener('click', () => result && save(result.name, result.bytes, M()));
 }
-function pick(f) {
+export function pick(f) {
   file = f; result = null;
   $('cfile').textContent = f.name + ' · ' + fmtSize(f.size);
   $('cform').hidden = false; $('cres').hidden = true; say(M(), '');

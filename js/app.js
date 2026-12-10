@@ -6,6 +6,7 @@ import { initEditor, docState } from './editor.js';
 import { initSigs } from './sigs.js';
 import { initCompress } from './compress.js';
 import { initScan } from './scan.js';
+import { initHome } from './home.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
@@ -27,7 +28,7 @@ route('dezipper', { view: 'v-zip', title: 'Dézipper' });
 route('signatures', { view: 'v-sigs', title: 'Signatures et infos' });
 
 $('back').addEventListener('click', back);
-initZip(); initMake(); initEditor(); initSigs(); initCompress(); initScan();
+initZip(); initMake(); initEditor(); initSigs(); initCompress(); initScan(); initHome();
 startRouter();
 
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

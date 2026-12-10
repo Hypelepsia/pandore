@@ -11,8 +11,9 @@ const kind = f => {
   return 'txt';
 };
 
+export const addFiles = fs => { fs.forEach(f => items.push({ f, k: kind(f) })); render(); };
 export function initMake() {
-  dropzone($('mdrop'), $('min'), fs => { fs.forEach(f => items.push({ f, k: kind(f) })); render(); });
+  dropzone($('mdrop'), $('min'), addFiles);
   $('mlist').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const i = +b.dataset.i, a = b.dataset.a;

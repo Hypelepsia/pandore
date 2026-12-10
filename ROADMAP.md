@@ -2,7 +2,9 @@
 
 ## À proposer au bon moment
 
-### Coffre administratif (demandé)
+### Portefeuille (base faite)
+Fait : accueil « ajouter un document » → actions proposées selon le fichier ; récents gardés sur l'appareil ; portefeuille par catégories (IndexedDB), partage en une touche.
+Reste à faire :
 Un endroit dans l'app pour ranger ses pièces administratives et les partager en deux gestes.
 - Pièces : carte d'identité / passeport, carte Vitale, attestation d'assurance, justificatif de domicile, RIB, avis d'imposition, etc.
 - Ajout depuis le scanner, une photo ou un fichier ; catégories et date d'expiration (rappel avant échéance).

@@ -44,8 +44,11 @@ async function share(files, el, label) {
     files.forEach(download); say(el, label, 'ok'); return true;
   }
 }
+let saveHook = null;
+export const onSave = fn => { saveHook = fn; };
 export async function saveMany(list, el) {
   const files = list.map(([n, d]) => toFile(n, d));
+  try { saveHook?.(files); } catch (e) { /* keeping a copy is optional */ }
   const label = files.length > 1 ? files.length + ' fichiers prêts à enregistrer.' : 'Enregistré : ' + files[0].name;
   if (touch && navigator.canShare?.({ files })) return share(files, el, label);
   for (const f of files) { download(f); if (files.length > 1) await sleep(250); }
@@ -114,8 +117,16 @@ export async function imagesToPdf(jpegs, { fmt = 'a4', margin = 0 } = {}) {
 const routes = {};
 export function route(name, cfg) { routes[name] = cfg; }
 export function go(name) { if (location.hash.slice(1) === name) render(); else location.hash = name; }
+/** Navigate and resolve once the new view is shown. */
+export const goto = name => new Promise(r => {
+  if (location.hash.slice(1) === name) { render(); return r(); }
+  addEventListener('hashchange', () => setTimeout(r), { once: true }); location.hash = name;
+});
 export function back() { history.length > 1 ? history.back() : go(''); }
 function render() {
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.body.classList.contains('viewing')) document.startViewTransition(show); else show();
+}
+function show() {
   const name = location.hash.slice(1), r = routes[name] || routes[''];
   document.querySelectorAll('main > section').forEach(s => { s.hidden = s.id !== r.view; });
   $('apptitle').textContent = r.title;

@@ -15,7 +15,7 @@ export function initZip() {
   $('zall').addEventListener('click', () => saveMany(files.map(z => [z.name, z.blob]), M()));
 }
 
-async function unzip(f) {
+export async function unzip(f) {
   say(M(), 'Lecture de ' + f.name + '…', 'busy');
   $('zlist').innerHTML = ''; $('zbar').hidden = true;
   files.forEach(z => z.url && URL.revokeObjectURL(z.url));
