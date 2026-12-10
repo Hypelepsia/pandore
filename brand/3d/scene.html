@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const P = new URLSearchParams(location.search), V = P.get('v') || 'pithos', S = +(P.get('s') || 1024), T = +(P.get('t') || 0);
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+R.setSize(S, S); R.setPixelRatio(1);
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(R.domElement);
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture;
+scene.environmentIntensity = .55;
+const cam = new THREE.PerspectiveCamera(30, 1, .1, 100);
+
+// seeded random
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+
+/* ---------- shared pieces ---------- */
+function backdrop(inner = '#1d2a42', outer = '#05080d') {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
+  const g = x.createRadialGradient(256, 230, 10, 256, 256, 360); g.addColorStop(0, inner); g.addColorStop(1, outer);
+  x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+  // faint stars
+  for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(255,236,190,${rnd() * .35})`; x.beginPath(); x.arc(rnd() * 512, rnd() * 512, rnd() * 1.3 + .2, 0, 7); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
+  m.position.z = -5; scene.add(m);
+}
+function glowTex(col = '255,200,80') {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  const g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  g.addColorStop(0, `rgba(${col},1)`); g.addColorStop(.25, `rgba(${col},.55)`); g.addColorStop(1, `rgba(${col},0)`);
+  x.fillStyle = g; x.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function glow(pos, size, col, op = 1) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(col), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: op }));
+  s.position.copy(pos); s.scale.set(size, size, 1); scene.add(s); return s;
+}
+function sparks(origin, n, spread, rise, col = 0xffd36a) {
+  const g = new THREE.Group();
+  for (let i = 0; i < n; i++) {
+    const r = rnd(), m = new THREE.Mesh(new THREE.SphereGeometry(.008 + rnd() * .014, 8, 8), new THREE.MeshBasicMaterial({ color: col, toneMapped: false }));
+    m.position.set(origin.x + (rnd() - .5) * spread * (.4 + r), origin.y + r * rise, origin.z + (rnd() - .5) * .3);
+    g.add(m); glow(m.position, .07 + rnd() * .07, '255,200,90', .55);
+  }
+  scene.add(g);
+}
+const gold = new THREE.MeshPhysicalMaterial({ color: 0xf2b705, metalness: 1, roughness: .22, clearcoat: .4 });
+const goldPale = new THREE.MeshPhysicalMaterial({ color: 0xffd770, metalness: 1, roughness: .3 });
+function lights(key = 0xffe2b0) {
+  const k = new THREE.DirectionalLight(key, 2.4); k.position.set(-2, 3, 4); scene.add(k);
+  const rim = new THREE.DirectionalLight(0x6f93ff, 2.2); rim.position.set(3, 1.5, -2); scene.add(rim);
+  scene.add(new THREE.AmbientLight(0x2a3a5a, .6));
+}
+
+/* ---------- 1. Pithos: black-figure jar, lid lifting, hope escaping ---------- */
+function pithosProfile() {
+  const p = [[0, 0], [.27, 0], [.31, .05], [.25, .13], [.3, .26], [.5, .5], [.64, .82], [.66, 1.0], [.58, 1.22], [.4, 1.4], [.24, 1.5], [.21, 1.66], [.3, 1.72], [.31, 1.78], [.2, 1.78], [.18, 1.66]];
+  return new THREE.SplineCurve(p.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(140);
+}
+function meanderTex() {
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const x = c.getContext('2d');
+  x.fillStyle = '#121a28'; x.fillRect(0, 0, 2048, 1024);
+  // black-figure terracotta bands
+  const band = (y, h) => { x.fillStyle = '#b8860b'; x.fillRect(0, y, 2048, h); };
+  band(360, 150); band(780, 26); band(250, 18);
+  x.strokeStyle = '#121a28'; x.lineWidth = 12; x.lineCap = 'square';
+  for (let i = 0; i < 2048; i += 96) { // greek key
+    x.beginPath(); x.moveTo(i, 490); x.lineTo(i, 380); x.lineTo(i + 72, 380); x.lineTo(i + 72, 460); x.lineTo(i + 30, 460); x.lineTo(i + 30, 420); x.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = 1; return t;
+}
+function pithos(opts = {}) {
+  const g = new THREE.Group();
+  const geo = new THREE.LatheGeometry(pithosProfile(), 160);
+  const m = new THREE.MeshPhysicalMaterial({ map: meanderTex(), roughness: .32, metalness: .05, clearcoat: 1, clearcoatRoughness: .15, side: THREE.DoubleSide });
+  const jar = new THREE.Mesh(geo, m); g.add(jar);
+  // gold rim + handles
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(.26, .028, 16, 120), gold); rim.rotation.x = Math.PI / 2; rim.position.y = 1.78; g.add(rim);
+  for (const s of [-1, 1]) {
+    const h = new THREE.Mesh(new THREE.TorusGeometry(.17, .03, 12, 60, Math.PI * 1.1), gold);
+    h.position.set(s * .5, 1.25, 0); h.rotation.z = s > 0 ? -Math.PI * .05 : Math.PI * 1.05; g.add(h);
+  }
+  // inner light
+  const inner = new THREE.Mesh(new THREE.CircleGeometry(.2, 48), new THREE.MeshBasicMaterial({ color: 0xffe9a8, toneMapped: false }));
+  inner.rotation.x = -Math.PI / 2; inner.position.y = 1.72; g.add(inner);
+  const pl = new THREE.PointLight(0xffc24a, 6, 4, 1.5); pl.position.set(0, 1.9, .2); g.add(pl);
+  if (opts.lid !== false) {
+    const lid = new THREE.Group();
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(.33, .35, .06, 80), gold); lid.add(disc);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(.3, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2.6), gold); dome.position.y = -.05; dome.scale.y = .55; lid.add(dome);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(.07, 32, 16), goldPale); knob.position.y = .17; lid.add(knob);
+    lid.position.set(.3, 2.15, .05); lid.rotation.z = -.42; lid.rotation.x = .25; g.add(lid);
+  }
+  return g;
+}
+function buildPithos() {
+  backdrop('#1f2d48', '#04070c'); lights();
+  const j = pithos(); j.position.y = -1.25; j.rotation.y = -.35 + T * Math.PI * 2; scene.add(j);
+  glow(new THREE.Vector3(0, .62, .3), 1.3, '255,180,60', .55);
+  glow(new THREE.Vector3(0, .75, .3), .45, '255,240,200', .8);
+  sparks(new THREE.Vector3(0, .9, .2), 16, .9, .9);
+  cam.position.set(0, .35, 5.2); cam.lookAt(0, .05, 0);
+}
+
+/* ---------- 2. Drachma: a gold coin struck with the pithos ---------- */
+function jarShape(k = 1) {
+  const s = new THREE.Shape(), p = pithosProfile().filter(v => v.x > .15 && v.y > .02 && v.y < 1.7);
+  s.moveTo(-p[0].x * k, p[0].y * k);
+  p.forEach(v => s.lineTo(-v.x * k, v.y * k));
+  [...p].reverse().forEach(v => s.lineTo(v.x * k, v.y * k));
+  s.lineTo(-p[0].x * k, p[0].y * k);
+  return s;
+}
+function buildCoin() {
+  backdrop('#1b2a44', '#04070c'); lights(0xfff0d0);
+  const g = new THREE.Group();
+  const coin = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, .16, 128), gold); coin.rotation.x = Math.PI / 2; g.add(coin);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.12, .035, 16, 160), goldPale); ring.position.z = .085; g.add(ring);
+  for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, d = new THREE.Mesh(new THREE.SphereGeometry(.024, 12, 8), goldPale); d.position.set(Math.cos(a) * 1.02, Math.sin(a) * 1.02, .085); g.add(d); }
+  const relief = new THREE.Mesh(new THREE.ExtrudeGeometry(jarShape(.95), { depth: .07, bevelEnabled: true, bevelThickness: .03, bevelSize: .025, bevelSegments: 4, curveSegments: 24 }), new THREE.MeshPhysicalMaterial({ color: 0x16223a, roughness: .25, clearcoat: 1, metalness: .2 }));
+  relief.position.set(0, -.82, .06); g.add(relief);
+  // the gap of the opened lid and hope above, inlaid in night enamel
+  const enamel = new THREE.MeshPhysicalMaterial({ color: 0x0f1a2c, roughness: .2, clearcoat: 1 });
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(.66, .09, .05), goldPale); lid.position.set(.14, .78, .16); lid.rotation.z = -.32; g.add(lid);
+  const gem = new THREE.Mesh(new THREE.IcosahedronGeometry(.11, 3), new THREE.MeshBasicMaterial({ color: 0xfff1c4, toneMapped: false })); gem.position.set(-.04, 1.0, .18); g.add(gem);
+  glow(new THREE.Vector3(-.04, 1.0, .3), .55, '255,214,120', .7);
+  g.rotation.set(-.12, .42 + T * Math.PI * 2, .05); scene.add(g);
+  const pl = new THREE.PointLight(0xffd28a, 3, 6); pl.position.set(-1, 1.4, 2.5); scene.add(pl);
+  cam.position.set(0, 0, 6.6); cam.lookAt(0, 0, 0);
+}
+
+/* ---------- 3. Elpis: a sun-orb rising out of the cracked jar, held by an orbit ---------- */
+function buildElpis() {
+  backdrop('#24345a', '#03060b'); lights();
+  const j = pithos({ lid: false }); j.position.y = -1.55; j.scale.setScalar(1.05); j.rotation.y = -.4; scene.add(j);
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(.36, 64, 32), new THREE.MeshBasicMaterial({ color: 0xfff0c8, toneMapped: false })); orb.position.set(0, .55, 0); scene.add(orb);
+  glow(orb.position, 2.6, '255,180,60', .85); glow(orb.position, 1.1, '255,240,210', 1);
+  for (const [r, tx, ty] of [[.62, 1.15, .2], [.78, -.9, .5], [.95, .3, -1.1]]) {
+    const o = new THREE.Mesh(new THREE.TorusGeometry(r, .016, 12, 200), gold); o.position.copy(orb.position); o.rotation.set(tx, ty + T * Math.PI * 2, 0); scene.add(o);
+    const bead = new THREE.Mesh(new THREE.SphereGeometry(.035, 16, 8), goldPale); bead.position.set(r, 0, 0); o.add(bead);
+  }
+  sparks(new THREE.Vector3(0, .1, .3), 18, 1.6, 1.4);
+  cam.position.set(0, .2, 6.4); cam.lookAt(0, .05, 0);
+}
+
+/* ---------- 4. Paper butterfly: documents taking flight from the jar (hope as a butterfly) ---------- */
+function paperTex(seedOff) {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
+  x.fillStyle = '#cfc6b2'; x.fillRect(0, 0, 512, 512);
+  x.fillStyle = '#b9ad94'; seed += seedOff;
+  for (let y = 70; y < 470; y += 30) { const w = 160 + rnd() * 220; x.fillRect(90, y, w, 8); }
+  x.fillStyle = '#c99a1c'; x.fillRect(0, 0, 512, 14);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function wing(upper) {
+  const s = new THREE.Shape();
+  if (upper) { s.moveTo(0, 0); s.bezierCurveTo(.3, .6, 1.1, 1.15, 1.35, .95); s.bezierCurveTo(1.55, .7, 1.2, .2, 0, 0); }
+  else { s.moveTo(0, 0); s.bezierCurveTo(.5, -.1, 1.05, -.35, .95, -.75); s.bezierCurveTo(.8, -1.0, .3, -.55, 0, 0); }
+  const geo = new THREE.ShapeGeometry(s, 48);
+  // map UVs to the shape bounds
+  geo.computeBoundingBox(); const b = geo.boundingBox, uv = geo.attributes.uv, pos = geo.attributes.position;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) - b.min.x) / (b.max.x - b.min.x), (pos.getY(i) - b.min.y) / (b.max.y - b.min.y));
+  return geo;
+}
+function buildButterfly() {
+  backdrop('#203152', '#03060b'); lights();
+  const j = pithos({ lid: false }); j.position.set(0, -2.35, -.3); j.scale.setScalar(1.08); j.rotation.y = -.3; scene.add(j);
+  glow(new THREE.Vector3(0, -.6, -.2), 1.6, '255,180,60', .5);
+  const b = new THREE.Group();
+  const paper = k => new THREE.MeshPhysicalMaterial({ map: paperTex(k), roughness: .75, side: THREE.DoubleSide, sheen: .25, sheenColor: new THREE.Color(0xffd98a) });
+  for (const s of [-1, 1]) {
+    const side = new THREE.Group(); side.scale.x = s; side.rotation.y = s * .62;
+    const u = new THREE.Mesh(wing(true), paper(3 + s)); side.add(u);
+    const l = new THREE.Mesh(wing(false), paper(9 + s)); side.add(l);
+    // gold edging
+    const edge = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0], [.3, .6], [1.1, 1.15], [1.35, .95], [1.2, .2], [0, 0]].map(([x, y]) => new THREE.Vector3(x, y, .005))), 80, .012, 6, false), gold);
+    side.add(edge); b.add(side);
+  }
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.055, .9, 8, 24), gold); body.position.y = .05; b.add(body);
+  for (const s of [-1, 1]) { const a = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, .5, 0), new THREE.Vector3(s * .12, .85, .05), new THREE.Vector3(s * .32, .98, .02)), 20, .01, 6), gold); b.add(a); }
+  b.position.set(0, .35, .4); b.rotation.set(-.35, T * Math.PI * 2, .08); b.scale.setScalar(.95); scene.add(b);
+  sparks(new THREE.Vector3(0, -.4, .4), 20, 1.4, 1.2);
+  cam.position.set(0, .1, 6.6); cam.lookAt(0, -.05, 0);
+}
+
+function crackTex() {
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, 2048, 1024);
+  x.strokeStyle = '#ffd36a'; x.lineCap = 'round'; x.lineJoin = 'round';
+  const crack = (px, py, ang, len, w, depth) => {
+    x.lineWidth = w; x.beginPath(); x.moveTo(px, py);
+    for (let i = 0; i < len; i++) { ang += (rnd() - .5) * .9; px += Math.cos(ang) * 22; py += Math.sin(ang) * 22; x.lineTo(px, py);
+      if (depth < 2 && rnd() < .12) { x.stroke(); crack(px, py, ang + (rnd() - .5) * 2, len * .45, w * .6, depth + 1); x.lineWidth = w; x.beginPath(); x.moveTo(px, py); } }
+    x.stroke();
+  };
+  for (let i = 0; i < 5; i++) crack(300 + i * 360 + rnd() * 100, 120 + rnd() * 80, Math.PI / 2 + (rnd() - .5) * .5, 34, 9, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function buildCrack() {
+  backdrop('#1c2a46', '#03060b'); lights();
+  const g = new THREE.Group();
+  const em = crackTex();
+  const m = new THREE.MeshPhysicalMaterial({ color: 0x141c2b, roughness: .28, metalness: .1, clearcoat: 1, clearcoatRoughness: .1, emissive: 0xffc54a, emissiveMap: em, emissiveIntensity: 2.4, side: THREE.DoubleSide });
+  g.add(new THREE.Mesh(new THREE.LatheGeometry(pithosProfile(), 160), m));
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(.26, .028, 16, 120), gold); rim.rotation.x = Math.PI / 2; rim.position.y = 1.78; g.add(rim);
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(.33, .35, .07, 80), gold); lid.position.set(0, 1.86, 0); lid.rotation.z = -.06; g.add(lid);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(.07, 32, 16), goldPale); knob.position.set(0, 1.95, 0); g.add(knob);
+  const slit = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .015, 64), new THREE.MeshBasicMaterial({ color: 0xfff0c0, toneMapped: false })); slit.position.y = 1.815; g.add(slit);
+  g.position.y = -1.08; g.rotation.y = -.5 + T * Math.PI * 2; scene.add(g);
+  glow(new THREE.Vector3(0, .1, .2), 1.8, '255,170,50', .32);
+  sparks(new THREE.Vector3(0, .95, .2), 9, .7, .6);
+  cam.position.set(0, .35, 5.4); cam.lookAt(0, -.02, 0);
+}
+({ crack: buildCrack, pithos: buildPithos, coin: buildCoin, elpis: buildElpis, butterfly: buildButterfly })[V]();
+const comp = new EffectComposer(R); comp.setSize(S, S);
+comp.addPass(new RenderPass(scene, cam));
+comp.addPass(new UnrealBloomPass(new THREE.Vector2(S, S), .38, .5, .93));
+comp.addPass(new OutputPass());
+comp.render();
+window.png = R.domElement.toDataURL('image/png'); window.done = true;
+</script></body></html>
