@@ -9,4 +9,4 @@ App web (PWA) sans build : `index.html`, `css/app.css`, modules `js/*.js`. Publi
 - Voir `ROADMAP.md` : proposer le « coffre administratif » quand le moment s'y prête.
 
 ## Logo
-La drachme : pièce d’or frappée d’une jarre (pithos) en émail bleu nuit, gemme de lumière au couvercle. Fichiers : `icons/logo.png` (in-app, détouré), `icons/icon-*.png`, `apple-touch-icon.png`, `favicon.png`. Direction artistique : or + bleu nuit, touches de lumière.
+La drachme : pièce d’or frappée d’une jarre (pithos) en émail bleu nuit, gemme de lumière au couvercle. Fichiers : `icons/logo.png` (in-app, détouré), `icons/drachme-*.png`, `drachme-180.png`, `favicon.png`. Direction artistique : or + bleu nuit, touches de lumière.
