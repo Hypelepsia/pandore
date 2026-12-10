@@ -2,592 +2,288 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Pandore</title>
-<meta name="description" content="Boîte à outils de fichiers qui tourne entièrement dans le navigateur : dézipper une archive, convertir images, textes ou PDF en un seul PDF, et un éditeur PDF plein écran avec zoom, modification du texte existant, ajout de texte, surligneur, masquage, dessin et signature, gomme, annuler, et organisation des pages. Interface sobre gris aluminium et orange, pensée pour l’iPhone. Équivalent d’un éditeur PDF et d’un extracteur zip.">
-<meta name="theme-color" content="#e9eaec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Scanner, remplir, signer, compresser, éditer et dézipper tes documents. Tout se fait sur ton téléphone, rien n’est envoyé en ligne.">
+<meta name="theme-color" content="#1b2638">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pandore">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.gstatic.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-/* VOICE work tool, calm and exact
-   IDEA a workbench tray: files laid out as tiles you handle one by one
-   PICTURE the working tray itself: archive contents, page sheets, thumbnails
-   COLOUR aluminium ground, black ink, orange #ff4f00 for actions; night #141517
-   TYPE Geist 600 titles + Geist text
-   LAYOUT tabs on one line, then the active tray full width; phone: same, stacked */
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1e2023);--ink:light-dark(#111,#eceef0);--mute:light-dark(#5b6068,#9aa0a8);--line:light-dark(#d3d5d9,#30333a);--acc:#ff4f00;--accInk:#fff;--ok:light-dark(#1d7a3a,#5fd38a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-.wrap{max-width:1000px;margin:0 auto;padding:20px max(16px,4vw) 60px}
-h1{font-size:clamp(28px,5vw,40px);line-height:1.05;letter-spacing:-.02em;margin:4px 0 6px;font-weight:600}
-.sub{color:var(--mute);margin:0 0 18px;max-width:62ch}
-.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:18px}
-.tabs button{flex:1;border:0;background:none;color:var(--ink);font:500 15px Geist,system-ui,sans-serif;padding:11px 6px;border-radius:10px;min-height:44px;cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
-section[hidden]{display:none}
-.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;border:2px dashed var(--line);border-radius:16px;background:var(--card);padding:28px 16px;min-height:150px;cursor:pointer}
-.drop.over{border-color:var(--acc)}
-.drop b{font-size:18px;font-weight:600}
-.drop span{color:var(--mute);font-size:14px}
-input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Geist,system-ui,sans-serif;border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
-.btn:disabled{opacity:.45;cursor:default}
-.btn:focus-visible,.tabs button:focus-visible,.drop:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
-.bar .grow{flex:1}
-.list{display:flex;flex-direction:column;gap:6px;margin-top:12px}
-.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
-.row .nm{flex:1;overflow-wrap:anywhere;font-size:15px}
-.row .sz{color:var(--mute);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.row .ic{width:44px;height:44px;border-radius:8px;background:var(--bg);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--mute);overflow:hidden;flex:none}
-.row .ic img{width:100%;height:100%;object-fit:cover}
-.row .btn{padding:8px 10px;font-size:14px}
-.dir{color:var(--mute);font-size:13px;padding:8px 2px 0}
-.msg{min-height:22px;font-size:14px;color:var(--mute);margin:8px 0}
-.msg.err{color:#d12}.msg.ok{color:var(--ok)}
-label.opt{display:flex;align-items:center;gap:8px;font-size:15px}
-select,input[type=text],input[type=number],textarea{font:16px Geist,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:12px}
-.pg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
-.pg.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
-.pg .th{aspect-ratio:3/4;display:grid;place-items:center;background:var(--bg);border-radius:6px;overflow:hidden;cursor:pointer}
-.pg canvas{max-width:100%;max-height:100%;box-shadow:0 1px 3px #0003;transition:transform .2s}
-.pg .n{font-size:13px;color:var(--mute);display:flex;justify-content:space-between}
-.pg .act{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.pg .act button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;min-height:36px;font-size:15px;cursor:pointer;padding:0}
-.ed{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:16px}
-.ed .stage{position:relative;margin:10px auto 0;max-width:620px;touch-action:manipulation}
-.ed .stage canvas{width:100%;display:block;box-shadow:0 1px 4px #0004;cursor:crosshair}
-.tx{position:absolute;transform:translateY(-100%);color:#000;white-space:pre;line-height:1;background:#ff4f0022;outline:1px dashed var(--acc);cursor:pointer;font-family:Helvetica,Arial,sans-serif}
-.hint{font-size:13px;color:var(--mute)}
-#viewer{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--bg)}
-#viewer[hidden]{display:none}
-.vh{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line)}
-.vh .btn{padding:8px 12px}
-#vname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.vt{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line);scrollbar-width:none}
-.vt::-webkit-scrollbar{display:none}
-.tl{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 13px;min-height:40px;font:500 14px Geist,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
-.tl[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tl:disabled{opacity:.4}
-.sep{flex:none;width:1px;height:26px;background:var(--line)}
-.sw{display:flex;gap:6px;flex:none}
-.sw button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
-.sw button[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:1px}
-#vmsg{margin:0;padding:4px 12px;min-height:0;font-size:13px;background:var(--card)}
-#vmsg:empty{display:none}
-#sheet{display:grid;gap:10px;padding:12px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 6px 18px #0002;position:relative;z-index:2}
-#sheet[hidden]{display:none}
-#sheet textarea{width:100%;min-height:64px;resize:vertical}
-#sheet .bar{margin:0}
-#scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;background:light-dark(#cfd2d6,#0b0c0e);position:relative}
-#scroll[hidden],#gwrap[hidden],.vt[hidden]{display:none}
-#pagesWrap{display:inline-flex;flex-direction:column;align-items:center;gap:14px;min-width:100%;padding:12px}
-.dp{position:relative;flex:none;background:#fff;box-shadow:0 1px 5px #0004}
-.dp canvas,.dp svg{position:absolute;inset:0;width:100%;height:100%}
-.pn{position:absolute;left:100%;bottom:0;margin-left:4px;font-size:11px;color:var(--mute)}
-#scroll.drag .dp svg{touch-action:none;cursor:crosshair}
-#scroll[data-tool=add] .dp svg{cursor:copy}
-.hit{fill:#ff4f0012;stroke:#ff4f00;stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:3 2;cursor:text}
-#scroll[data-tool=edit] .op,#scroll[data-tool=add] .op,#scroll[data-tool=erase] .op{cursor:pointer}
-#scroll[data-tool=erase] .op:hover{opacity:.45}
-#gwrap{flex:1;overflow:auto;padding:12px}
-.zoom{position:absolute;right:12px;bottom:14px;display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:0 2px 12px #0003;z-index:3}
-.zoom button{border:0;background:none;color:var(--ink);font:500 16px Geist,system-ui,sans-serif;min-width:46px;min-height:44px;cursor:pointer}
-.zoom #zl{font-size:13px;min-width:56px;font-variant-numeric:tabular-nums}
-.zoom[hidden]{display:none}
-@media (prefers-reduced-motion:reduce){.pg canvas{transition:none}}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+<symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v6h-6"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"/></symbol>
+<symbol id="i-form" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 8.5l1.3 1.3 2.4-2.6M14 9h2.5M8 15h3.5M14 15h2.5"/></symbol>
+<symbol id="i-sign" viewBox="0 0 24 24"><path d="M3 16c3-1 4-7 6-7s0 7 2 7 3-4 4-4 1 3 3 3M3 20h18"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+<symbol id="i-newdoc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M13 11v7M9.5 14.5h7"/></symbol>
+<symbol id="i-compress" viewBox="0 0 24 24"><path d="M4 9h5V4M20 15h-5v5M9 9L3 3M15 15l6 6"/></symbol>
+<symbol id="i-zip" viewBox="0 0 24 24"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 15c1-2 2-4 3-4s0 4 2 4 2-2 3-2 1 2 2 2"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.7L3 14.5a1.5 1.5 0 0 1 2.5-1.7L8 15"/></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><path d="M5 7V4h14v3M12 4v16M9 20h6"/></symbol>
+<symbol id="i-retype" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM8 9h8M12 9v7"/></symbol>
+<symbol id="i-hl" viewBox="0 0 24 24"><path d="M8 14l6-6 4 4-6 6zM14 8l2-2 4 4-2 2M8 14l-3 3v2h4l3-3M3 21h8"/></symbol>
+<symbol id="i-mask" viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 14l8-8M8 18L20 6M14 18l6-6"/></symbol>
+<symbol id="i-draw" viewBox="0 0 24 24"><path d="M15 4l5 5L9 20H4v-5zM3 21c3 0 3-2 6-2"/></symbol>
+<symbol id="i-eraser" viewBox="0 0 24 24"><path d="M8 20h12M5 15l9-9 5 5-9 9H9zM9.5 10.5l5 5"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3zM15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M16.5 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+<symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v16h16M2 6h16v16"/></symbol>
+<symbol id="i-wand" viewBox="0 0 24 24"><path d="M4 20L16 8M14 6l4 4M18 3v3M16.5 4.5h3M7 4v2M6 5h2M20 13v2M19 14h2"/></symbol>
+<symbol id="i-ini" viewBox="0 0 24 24"><path d="M5 16c2-6 4-9 5-9s-1 8 1 8 3-5 4-5 0 5 2 5M4 20h16"/></symbol>
+<symbol id="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#1b2638"/><path d="M17 33h30v13a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3z" fill="none" stroke="#f5f6f8" stroke-width="3.2" stroke-linejoin="round"/><path d="M15 27.5l28.6-9.3 1.6 4.8-28.6 9.3z" fill="#f5f6f8"/><circle cx="34" cy="13.5" r="3.6" fill="#f2b705"/><circle cx="42.5" cy="9" r="1.9" fill="#f2b705"/><circle cx="27" cy="9.5" r="1.5" fill="#f2b705"/></symbol>
+</defs>
+</svg>
+
+<header class="bar">
+<button class="iconbtn" id="back" aria-label="Retour" hidden><svg class="i"><use href="#i-back"/></svg></button>
+<p class="bartitle" id="apptitle">Pandore</p>
+<svg class="barlogo" aria-hidden="true"><use href="#logo"/></svg>
+</header>
+
+<main>
+<!-- Home -->
+<section id="v-home">
+<div class="hero">
+<svg class="herologo" aria-hidden="true"><use href="#logo"/></svg>
+<h1 tabindex="-1">Pandore</h1>
+<p>Tes documents, réglés sur ton téléphone. Rien n’est envoyé en ligne.</p>
+</div>
 <div class="wrap">
-<h1>Pandore</h1>
-<p class="sub">Tout se fait sur ton appareil, rien n’est envoyé en ligne. Sur iPhone, « Enregistrer » ouvre le menu de partage : choisis « Enregistrer dans Fichiers » puis le dossier.</p>
-<div class="tabs" role="tablist">
-<button role="tab" id="t-zip" aria-selected="true" data-p="zip">Dézipper</button>
-<button role="tab" id="t-mk" aria-selected="false" data-p="mk">Créer un PDF</button>
-<button role="tab" id="t-ed" aria-selected="false" data-p="ed">Éditer un PDF</button>
+<h2 class="group">Démarches</h2>
+<ul class="menu">
+<li><a href="#scanner"><span class="tile"><svg class="i"><use href="#i-scan"/></svg></span><span><b>Scanner un document</b><small>Photo, recadrage, PDF net</small></span><svg class="i chev"><use href="#i-chev"/></svg></a></li>
+<li><a href="#remplir"><span class="tile"><svg class="i"><use href="#i-form"/></svg></span><span><b>Remplir un formulaire</b><small>Cerfa et PDF à champs</small></span><svg class="i chev"><use href="#i-chev"/></svg></a></li>
+<li><a href="#signer"><span class="tile"><svg class="i"><use href="#i-sign"/></svg></span><span><b>Signer un document</b><small>Signature, paraphe, « Lu et approuvé »</small></span><svg class="i chev"><use href="#i-chev"/></svg></a></li>
+<li><a href="#compresser"><span class="tile"><svg class="i"><use href="#i-compress"/></svg></span><span><b>Compresser</b><small>Passer sous la limite d’un site</small></span><svg class="i chev"><use href="#i-chev"/></svg></a></li>
+</ul>
+<h2 class="group">Fichiers</h2>
+<ul class="menu">
+<li><a href="#editer"><span class="tile"><svg class="i"><use href="#i-edit"/></svg></span><span><b>Éditer un PDF</b><small>Texte, surlignage, pages</small></span><svg class="i chev"><use href="#i-chev"/></svg></a></li>
+<li><a href="#creer"><span class="tile"><svg class="i"><use href="#i-newdoc"/></svg></span><span><b>Créer un PDF</b><small>Depuis des photos, textes ou PDF</small></span><svg class="i chev"><use href="#i-chev"/></svg></a></li>
+<li><a href="#dezipper"><span class="tile"><svg class="i"><use href="#i-zip"/></svg></span><span><b>Dézipper</b><small>Ouvrir une archive .zip</small></span><svg class="i chev"><use href="#i-chev"/></svg></a></li>
+</ul>
+<ul class="menu">
+<li><a href="#signatures"><span class="tile"><svg class="i"><use href="#i-card"/></svg></span><span><b>Signatures et infos</b><small>Signature, paraphe, nom et ville</small></span><svg class="i chev"><use href="#i-chev"/></svg></a></li>
+</ul>
 </div>
-
-<section id="p-zip">
-<label class="drop" tabindex="0" id="zdrop"><b>Choisir une archive .zip</b><span>Ou glisse-la ici. Les fichiers apparaissent ci-dessous, à enregistrer un par un ou tous.</span><input type="file" id="zin" accept=".zip,application/zip"></label>
-<div class="msg" id="zmsg"></div>
-<div class="bar" id="zbar" hidden><span class="grow" id="zsum"></span><button class="btn pri" id="zall">Tout enregistrer</button></div>
-<div class="list" id="zlist"></div>
 </section>
 
-<section id="p-mk" hidden>
-<label class="drop" tabindex="0" id="mdrop"><b>Ajouter des fichiers</b><span>Images (photos, captures, HEIC), textes (.txt, .md, .csv, .html) ou PDF. Ils sont assemblés dans l’ordre en un seul PDF.</span><input type="file" id="min" multiple accept="image/*,.txt,.md,.csv,.json,.html,.htm,.xml,.log,.pdf,text/plain,application/pdf"></label>
-<div class="bar">
-<label class="opt">Format <select id="mfmt"><option value="a4">A4</option><option value="letter">Lettre US</option><option value="fit">Taille de l’image</option></select></label>
-<label class="opt">Marge <select id="mmar"><option value="0">Aucune</option><option value="20" selected>Petite</option><option value="40">Normale</option></select></label>
-<label class="opt">Texte <select id="mfs"><option>10</option><option selected>11</option><option>12</option><option>14</option></select> pt</label>
+<!-- Scanner -->
+<section id="v-scan" hidden>
+<div class="wrap">
+<p class="lead">Pose la feuille sur un fond sombre et bien éclairé. Les bords sont détectés tout seuls, tu peux les ajuster.</p>
+<div class="actions">
+<label class="btn pri big"><svg class="i"><use href="#i-camera"/></svg>Prendre une photo<input type="file" id="scam" accept="image/*" capture="environment"></label>
+<label class="btn big"><svg class="i"><use href="#i-image"/></svg>Importer des photos<input type="file" id="simp" accept="image/*" multiple></label>
 </div>
-<div class="list" id="mlist"></div>
-<div class="msg" id="mmsg"></div>
-<div class="bar"><input type="text" id="mname" value="document" aria-label="Nom du fichier" style="flex:1;min-width:140px"><button class="btn" id="mclear">Vider</button><button class="btn" id="mtoed">Ouvrir dans l’éditeur</button><button class="btn pri" id="mgo">Enregistrer le PDF</button></div>
+<div class="panel" id="scrop" hidden>
+<div class="cropgrid">
+<div>
+<p class="label">Coins de la feuille</p>
+<div class="cropbox" id="scropbox">
+<canvas id="scropcv"></canvas>
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon id="squad" points=""/></svg>
+<button class="handle" id="sh0" aria-label="Coin haut gauche (flèches pour ajuster)"></button>
+<button class="handle" id="sh1" aria-label="Coin haut droit"></button>
+<button class="handle" id="sh2" aria-label="Coin bas droit"></button>
+<button class="handle" id="sh3" aria-label="Coin bas gauche"></button>
+</div>
+<div class="row-btns"><button class="btn sm" id="sauto"><svg class="i sm"><use href="#i-wand"/></svg>Détecter</button><button class="btn sm" id="sfull"><svg class="i sm"><use href="#i-crop"/></svg>Toute la photo</button></div>
+</div>
+<div>
+<p class="label">Résultat</p>
+<canvas id="sprev" class="preview"></canvas>
+<div class="segs" id="sfilters" role="group" aria-label="Rendu"></div>
+<div class="row-btns"><button class="btn sm" id="srot"><svg class="i sm"><use href="#i-rotate"/></svg>Pivoter</button><button class="btn pri sm" id="sdone"><svg class="i sm"><use href="#i-check"/></svg>Valider la page</button></div>
+</div>
+</div>
+</div>
+<div id="sout" hidden>
+<h2 class="group">Pages</h2>
+<ol class="shots" id="sstrip"></ol>
+<div class="panel form">
+<label class="field">Nom du fichier<input type="text" id="sname" placeholder="scan" autocomplete="off"></label>
+<label class="field">Format<select id="sfmt"><option value="a4">A4</option><option value="letter">Lettre US</option><option value="fit">Taille de la photo</option></select></label>
+</div>
+<div class="actions"><button class="btn" id="sedit"><svg class="i"><use href="#i-edit"/></svg>Ouvrir dans l’éditeur</button><button class="btn pri" id="ssave"><svg class="i"><use href="#i-save"/></svg>Enregistrer le PDF</button></div>
+</div>
+<p class="msg" id="smsg2" role="status" aria-live="polite"></p>
+</div>
 </section>
 
-<section id="p-ed" hidden>
-<label class="drop" tabindex="0" id="edrop"><b>Ouvrir un ou plusieurs PDF</b><span>Le document s’ouvre en plein écran : zoom, modification du texte existant, ajout de texte, surligneur, masquage, dessin et signature, organisation des pages.</span><input type="file" id="ein" multiple accept=".pdf,application/pdf"></label>
-<div class="msg" id="emsg"></div>
-<div class="bar" id="ebar" hidden><span class="grow" id="esum"></span><button class="btn" id="eclear">Fermer le document</button><button class="btn pri" id="eresume">Reprendre l’édition</button></div>
-</section>
+<!-- Open a PDF: edit / fill / sign -->
+<section id="v-open" hidden>
+<div class="wrap">
+<h1 class="vh1" id="etitle" tabindex="-1">Éditer un PDF</h1>
+<p class="lead" id="edesc"></p>
+<label class="drop" tabindex="0" id="edrop"><svg class="i lg"><use href="#i-doc"/></svg><b>Choisir un PDF</b><span>Plusieurs PDF sont assemblés à la suite.</span><input type="file" id="ein" multiple accept=".pdf,application/pdf"></label>
+<div class="panel resume" id="ebar" hidden><span id="esum"></span><button class="btn" id="eclear">Fermer le document</button><button class="btn pri" id="eresume">Reprendre</button></div>
+<p class="msg" id="emsg" role="status" aria-live="polite"></p>
 </div>
+</section>
+
+<!-- Create PDF -->
+<section id="v-make" hidden>
+<div class="wrap">
+<label class="drop" tabindex="0" id="mdrop"><svg class="i lg"><use href="#i-newdoc"/></svg><b>Ajouter des fichiers</b><span>Photos, textes (.txt, .md, .csv, .html) ou PDF, assemblés dans l’ordre.</span><input type="file" id="min" multiple accept="image/*,.txt,.md,.csv,.json,.html,.htm,.xml,.log,.pdf,text/plain,application/pdf"></label>
+<ul class="list" id="mlist" hidden></ul>
+<div id="mactions" hidden>
+<div class="panel form">
+<label class="field">Nom du fichier<input type="text" id="mname" autocomplete="off"></label>
+<label class="field">Format<select id="mfmt"><option value="a4">A4</option><option value="letter">Lettre US</option><option value="fit">Taille de l’image</option></select></label>
+<label class="field">Marges<select id="mmar"><option value="0">Aucune</option><option value="20" selected>Petites</option><option value="40">Normales</option></select></label>
+<label class="field">Taille du texte<select id="mfs"><option>10</option><option selected>11</option><option>12</option><option>14</option></select></label>
+</div>
+<div class="actions"><button class="btn ghost" id="mclear">Tout retirer</button><button class="btn" id="mtoed"><svg class="i"><use href="#i-edit"/></svg>Ouvrir dans l’éditeur</button><button class="btn pri" id="mgo"><svg class="i"><use href="#i-save"/></svg>Enregistrer le PDF</button></div>
+</div>
+<p class="msg" id="mmsg" role="status" aria-live="polite"></p>
+</div>
+</section>
+
+<!-- Compress -->
+<section id="v-compress" hidden>
+<div class="wrap">
+<label class="drop" tabindex="0" id="cdrop"><svg class="i lg"><use href="#i-compress"/></svg><b>Choisir un PDF ou une photo</b><span>Pour passer sous la taille maximale demandée par un site.</span><input type="file" id="cin" accept=".pdf,application/pdf,image/*"></label>
+<div class="panel form" id="cform" hidden>
+<p class="file" id="cfile"></p>
+<label class="field">Taille maximale<select id="ctarget"><option value="0.5">500 Ko</option><option value="1">1 Mo</option><option value="2" selected>2 Mo</option><option value="5">5 Mo</option><option value="10">10 Mo</option></select></label>
+<label class="check"><input type="checkbox" id="cgray"> En noir et blanc (plus léger)</label>
+<button class="btn pri" id="cgo"><svg class="i"><use href="#i-compress"/></svg>Compresser</button>
+</div>
+<div class="panel result" id="cres" hidden>
+<div class="sizes"><span><small>Avant</small><b id="cbefore"></b></span><svg class="i"><use href="#i-right"/></svg><span><small>Après</small><b id="cafter"></b></span><span class="gain" id="cgain"></span></div>
+<p class="note" id="cnote"></p>
+<button class="btn pri" id="csave"><svg class="i"><use href="#i-save"/></svg>Enregistrer</button>
+</div>
+<p class="msg" id="cmsg" role="status" aria-live="polite"></p>
+</div>
+</section>
+
+<!-- Unzip -->
+<section id="v-zip" hidden>
+<div class="wrap">
+<label class="drop" tabindex="0" id="zdrop"><svg class="i lg"><use href="#i-zip"/></svg><b>Choisir une archive .zip</b><span>Ses fichiers s’affichent ici, à enregistrer un par un ou tous ensemble.</span><input type="file" id="zin" accept=".zip,application/zip"></label>
+<div class="panel resume" id="zbar" hidden><span id="zsum"></span><button class="btn pri" id="zall"><svg class="i"><use href="#i-save"/></svg>Tout enregistrer</button></div>
+<ul class="list" id="zlist"></ul>
+<p class="msg" id="zmsg" role="status" aria-live="polite"></p>
+</div>
+</section>
+
+<!-- Signatures & profile -->
+<section id="v-sigs" hidden>
+<div class="wrap">
+<p class="lead">Ta signature et tes infos restent sur cet appareil. Elles servent aux tampons « Fait à …, le … ».</p>
+<div class="panel form">
+<label class="field">Nom et prénom<input type="text" id="menom" autocomplete="name"></label>
+<label class="field">Ville<input type="text" id="meville" autocomplete="address-level2"></label>
+</div>
+<h2 class="group">Signatures</h2>
+<ul class="list" id="siglist"></ul>
+<div class="actions"><button class="btn" id="ininew"><svg class="i"><use href="#i-ini"/></svg>Nouveau paraphe</button><button class="btn pri" id="signew"><svg class="i"><use href="#i-sign"/></svg>Nouvelle signature</button></div>
+<p class="msg" id="smsg" role="status" aria-live="polite"></p>
+</div>
+</section>
+</main>
+
+<!-- Signature pad -->
+<dialog id="pad" aria-labelledby="padtitle">
+<form method="dialog" class="padhead"><h2 id="padtitle">Nouvelle signature</h2><button class="iconbtn" id="padcancel" aria-label="Fermer" type="button"><svg class="i"><use href="#i-close"/></svg></button></form>
+<div class="padrow">
+<label class="field inline">Type<select id="padkind"><option value="sig">Signature</option><option value="ini">Paraphe</option></select></label>
+<div class="inks" id="padink" role="group" aria-label="Encre"><button style="--c:#111827" data-c="#111827" aria-pressed="true" aria-label="Noir"></button><button style="--c:#1d3fae" data-c="#1d3fae" aria-pressed="false" aria-label="Bleu"></button></div>
+</div>
+<div class="padwrap"><canvas id="padcv"></canvas><p id="padempty">Signe ici avec le doigt</p></div>
+<div class="padrow">
+<button class="btn ghost" id="padclear" type="button">Effacer</button>
+<label class="btn"><svg class="i"><use href="#i-camera"/></svg>Depuis une photo<input type="file" id="padphoto" accept="image/*"></label>
+<button class="btn pri" id="padok" type="button"><svg class="i"><use href="#i-check"/></svg>Enregistrer</button>
+</div>
+</dialog>
+
+<!-- Editor -->
 <div id="viewer" hidden>
-<div class="vh"><button class="btn" id="vclose">Fermer</button><b id="vname"></b><button class="btn" id="vmode">Pages</button><button class="btn pri" id="vsave">Enregistrer</button></div>
-<div class="vt" id="vtools">
-<button class="tl" data-tool="pan" aria-pressed="true">Défiler</button>
-<button class="tl" data-tool="edit">Modifier le texte</button>
-<button class="tl" data-tool="add">Ajouter du texte</button>
-<button class="tl" data-tool="hl">Surligner</button>
-<button class="tl" data-tool="mask">Masquer</button>
-<button class="tl" data-tool="ink">Dessiner</button>
-<button class="tl" data-tool="erase">Gomme</button>
-<span class="sep"></span>
-<div class="sw" id="vsw"></div>
-<span class="sep"></span>
-<button class="tl" id="vundo" disabled>Annuler</button><button class="tl" id="vredo" disabled>Rétablir</button>
+<div class="vh">
+<button class="iconbtn" id="vclose" aria-label="Fermer l’éditeur"><svg class="i"><use href="#i-close"/></svg></button>
+<b id="vname"></b>
+<button class="btn sm onnavy" id="vmode"></button>
+<button class="btn pri sm" id="vsave"><svg class="i sm"><use href="#i-save"/></svg>Enregistrer</button>
 </div>
-<div class="vt" id="gtools" hidden><span id="gsum" style="flex:1;white-space:nowrap"></span><button class="tl" id="gall">Tout sélectionner</button><button class="tl" id="gext" disabled>Extraire la sélection</button></div>
-<p class="msg" id="vmsg"></p>
-<div id="sheet" hidden>
+<div class="vt" id="vtools" role="toolbar" aria-label="Outils">
+<button class="tl" data-tool="pan" id="tpan" aria-pressed="true"><svg class="i sm"><use href="#i-hand"/></svg><span>Défiler</span></button>
+<button class="tl" data-tool="edit"><svg class="i sm"><use href="#i-retype"/></svg><span>Modifier</span></button>
+<button class="tl" data-tool="add"><svg class="i sm"><use href="#i-text"/></svg><span>Texte</span></button>
+<button class="tl" data-tool="sign"><svg class="i sm"><use href="#i-sign"/></svg><span>Signer</span></button>
+<button class="tl" data-tool="hl"><svg class="i sm"><use href="#i-hl"/></svg><span>Surligner</span></button>
+<button class="tl" data-tool="mask"><svg class="i sm"><use href="#i-mask"/></svg><span>Masquer</span></button>
+<button class="tl" data-tool="ink"><svg class="i sm"><use href="#i-draw"/></svg><span>Dessiner</span></button>
+<button class="tl" data-tool="erase"><svg class="i sm"><use href="#i-eraser"/></svg><span>Gomme</span></button>
+<span class="sep"></span>
+<button class="tl icon" id="vundo" aria-label="Annuler" disabled><svg class="i sm"><use href="#i-undo"/></svg></button>
+<button class="tl icon" id="vredo" aria-label="Rétablir" disabled><svg class="i sm"><use href="#i-redo"/></svg></button>
+</div>
+<div class="vt sub sw" id="vsw" role="group" aria-label="Couleur" hidden></div>
+<div class="vt sub" id="signbar" hidden>
+<div class="siglist" id="signlist"></div>
+<button class="tl" id="signadd"><svg class="i sm"><use href="#i-plus"/></svg><span>Nouvelle</span></button>
+<button class="tl" id="signini"><svg class="i sm"><use href="#i-ini"/></svg><span>Parapher toutes les pages</span></button>
+</div>
+<div class="vt sub" id="gtools" hidden><span id="gsum" class="grow"></span><button class="tl" id="gall">Tout sélectionner</button><button class="tl" id="gext">Extraire la sélection</button></div>
+<p class="msg vmsg" id="vmsg" role="status" aria-live="polite"></p>
+<div class="sheet" id="sheet" hidden>
+<p class="sheettitle" id="stitle">Ajouter du texte</p>
+<div class="chips" id="stamps" role="group" aria-label="Tampons">
+<button data-st="lu">Lu et approuvé</button><button data-st="bpa">Bon pour accord</button><button data-st="fait">Fait à …, le …</button><button data-st="date">Date du jour</button><button data-st="nom">Mon nom</button>
+</div>
 <textarea id="stx" aria-label="Texte" placeholder="Texte"></textarea>
-<div class="bar">
-<select id="sfam" aria-label="Police"><option value="s">Sans serif</option><option value="r">Serif</option><option value="m">Machine</option></select>
-<label class="opt"><input type="number" id="ssz" min="4" max="96" step="0.5" style="width:76px" aria-label="Taille"> pt</label>
-<label class="opt"><input type="checkbox" id="sbold"> Gras</label>
-<div class="sw" id="ssw"></div>
+<div class="row-btns">
+<select id="sfam" aria-label="Police"><option value="s">Sans serif</option><option value="r">Serif</option><option value="m">Machine à écrire</option></select>
+<label class="field inline"><input type="number" id="ssz" min="4" max="96" step="0.5" value="12" aria-label="Taille en points"> pt</label>
+<label class="check"><input type="checkbox" id="sbold"> Gras</label>
+<div class="sw" id="ssw" role="group" aria-label="Couleur du texte"></div>
 </div>
-<div class="bar"><button class="btn" id="sdel">Supprimer ce texte</button><span class="grow"></span><button class="btn" id="scancel">Annuler</button><button class="btn pri" id="sok">Valider</button></div>
+<div class="row-btns"><button class="btn ghost" id="sdel"><svg class="i sm"><use href="#i-trash"/></svg>Supprimer</button><span class="grow"></span><button class="btn" id="scancel">Annuler</button><button class="btn pri" id="sok">Valider</button></div>
+</div>
+<div class="sheet" id="isheet" hidden>
+<div class="row-btns"><label class="field inline grow">Taille<input type="range" id="isz" min="24" max="360" step="2"></label><button class="btn ghost" id="idel"><svg class="i sm"><use href="#i-trash"/></svg>Retirer</button><button class="btn pri" id="idone">OK</button></div>
 </div>
 <div id="scroll" data-tool="pan"><div id="pagesWrap"></div></div>
-<div id="gwrap" hidden><div class="grid" id="egrid"></div></div>
-<div class="zoom" id="zoomer"><button id="zo" aria-label="Dézoomer">−</button><button id="zl" aria-label="Ajuster à la largeur">100%</button><button id="zi" aria-label="Zoomer">+</button></div>
+<div id="gwrap" hidden><ol class="pages" id="egrid"></ol></div>
+<div class="zoom" id="zoomer"><button id="zo" aria-label="Dézoomer"><svg class="i sm"><use href="#i-minus"/></svg></button><button id="zl" aria-label="Ajuster à la largeur">100 %</button><button id="zi" aria-label="Zoomer"><svg class="i sm"><use href="#i-plus"/></svg></button></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
-<script>
-{
-const $=s=>document.getElementById(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const size=n=>n<1024?n+' o':n<1048576?(n/1024).toFixed(0)+' Ko':(n/1048576).toFixed(1)+' Mo';
-const ext=n=>(n.split('.').pop()||'').toLowerCase();
-const say=(el,t,k)=>{el.textContent=t||'';el.className='msg'+(k?' '+k:'')};
-if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-/* ---------- save ---------- */
-const MIME={pdf:'application/pdf',zip:'application/zip',txt:'text/plain',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',html:'text/html',csv:'text/csv',json:'application/json'};
-const touch=matchMedia('(pointer:coarse)').matches;
-const toFile=(n,d)=>new File([d],n,{type:MIME[ext(n)]||'application/octet-stream'});
-function download(f){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
-async function share(files,msgEl,label){
-  try{await navigator.share({files});say(msgEl,label,'ok');return true}
-  catch(e){
-    if(e.name==='AbortError'){say(msgEl,'Enregistrement annulé.');return false}
-    if(e.name==='NotAllowedError'){
-      say(msgEl,'Fichier prêt. ');const b=document.createElement('button');b.className='btn pri';b.textContent='Enregistrer maintenant';
-      return new Promise(r=>{b.onclick=async()=>{b.remove();r(await share(files,msgEl,label))};msgEl.appendChild(b)});
-    }
-    files.forEach(download);say(msgEl,label,'ok');return true;
-  }
-}
-async function saveMany(list,msgEl){
-  const files=list.map(([n,d])=>toFile(n,d));
-  const label=files.length>1?files.length+' fichiers enregistrés.':'Enregistré : '+files[0].name;
-  if(touch&&navigator.canShare?.({files}))return share(files,msgEl,label);
-  for(const f of files){download(f);if(files.length>1)await new Promise(r=>setTimeout(r,250))}
-  say(msgEl,label,'ok');return true;
-}
-const save=(n,d,msgEl)=>saveMany([[n,d]],msgEl);
-
-/* ---------- tabs ---------- */
-document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.p)));
-function show(p){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));['zip','mk','ed'].forEach(k=>$('p-'+k).hidden=k!==p)}
-
-function dropzone(zone,input,cb){
-  zone.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click()}});
-  zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('over')});
-  zone.addEventListener('dragleave',()=>zone.classList.remove('over'));
-  zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('over');cb([...e.dataTransfer.files])});
-  input.addEventListener('change',()=>{cb([...input.files]);input.value=''});
-}
-
-/* ---------- unzip ---------- */
-let zipFiles=[];
-dropzone($('zdrop'),$('zin'),fs=>fs[0]&&unzip(fs[0]));
-async function unzip(f){
-  say($('zmsg'),'Lecture de '+f.name+'…');$('zlist').innerHTML='';$('zbar').hidden=true;
-  try{
-    const z=await JSZip.loadAsync(f);
-    zipFiles=[];
-    z.forEach((path,e)=>{if(!e.dir&&!/(^|\/)(__MACOSX\/|\.DS_Store$)/.test(path))zipFiles.push({path,e})});
-    zipFiles.sort((a,b)=>a.path.localeCompare(b.path));
-    for(const z of zipFiles){z.blob=await z.e.async('blob')}
-    let last=null,h='';
-    zipFiles.forEach((z,i)=>{
-      const d=z.path.includes('/')?z.path.slice(0,z.path.lastIndexOf('/')):'';
-      const nm=z.path.slice(z.path.lastIndexOf('/')+1);
-      if(d!==last){if(d)h+=`<div class="dir">${esc(d)}/</div>`;last=d}
-      const img=/^(png|jpe?g|gif|webp)$/.test(ext(nm));
-      z.url=img?URL.createObjectURL(z.blob):null;
-      h+=`<div class="row"><div class="ic">${img?`<img alt="" src="${z.url}">`:esc(ext(nm).slice(0,4).toUpperCase()||'—')}</div><div class="nm">${esc(nm)}</div><span class="sz">${size(z.blob.size)}</span>${ext(nm)==='pdf'?`<button class="btn" data-pe="${i}">Éditer</button>`:''}<button class="btn" data-s="${i}">Enregistrer</button></div>`;
-    });
-    $('zlist').innerHTML=h||'<p class="hint">Cette archive est vide.</p>';
-    $('zsum').textContent=zipFiles.length+' fichier'+(zipFiles.length>1?'s':'')+' · '+size(zipFiles.reduce((s,z)=>s+z.blob.size,0));
-    $('zbar').hidden=!zipFiles.length;say($('zmsg'),'');
-  }catch(e){say($('zmsg'),/encrypt/i.test(e?.message)?'Archive protégée par mot de passe : pas encore prise en charge.':'Impossible de lire cette archive (zip abîmé ou autre format).','err')}
-}
-$('zlist').addEventListener('click',async e=>{
-  const s=e.target.closest('[data-s]'),p=e.target.closest('[data-pe]');
-  if(s){const z=zipFiles[+s.dataset.s];await save(z.path.split('/').pop(),z.blob,$('zmsg'))}
-  if(p){const z=zipFiles[+p.dataset.pe];await loadPdfs([new File([z.blob],z.path.split('/').pop())]);show('ed')}
-});
-$('zall').addEventListener('click',()=>saveMany(zipFiles.map(z=>[z.path.split('/').pop(),z.blob]),$('zmsg')));
-
-/* ---------- make PDF ---------- */
-let mk=[];
-dropzone($('mdrop'),$('min'),fs=>{fs.forEach(f=>mk.push({f,k:kind(f)}));renderMk()});
-function kind(f){const x=ext(f.name);if(f.type==='application/pdf'||x==='pdf')return'pdf';if(f.type.startsWith('image/')||/^(heic|heif|jpe?g|png|gif|webp|bmp|tiff?)$/.test(x))return'img';return'txt'}
-function renderMk(){
-  $('mlist').innerHTML=mk.map((m,i)=>{
-    if(m.k==='img'&&!m.url)m.url=URL.createObjectURL(m.f);
-    return `<div class="row"><div class="ic">${m.k==='img'?`<img alt="" src="${m.url}">`:m.k==='pdf'?'PDF':'TXT'}</div><div class="nm">${esc(m.f.name)}</div><span class="sz">${size(m.f.size)}</span><button class="btn" data-u="${i}" aria-label="Monter">↑</button><button class="btn" data-d="${i}" aria-label="Descendre">↓</button><button class="btn" data-x="${i}" aria-label="Retirer">✕</button></div>`}).join('')||'<p class="hint">Aucun fichier pour l’instant.</p>';
-  const first=mk[0]?.f.name.replace(/\.[^.]+$/,'');if(first&&$('mname').value==='document')$('mname').value=first;
-}
-renderMk();
-$('mlist').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  const i=+(b.dataset.u??b.dataset.d??b.dataset.x);
-  if('x' in b.dataset){mk[i].url&&URL.revokeObjectURL(mk[i].url);mk.splice(i,1)}
-  else{const j='u' in b.dataset?i-1:i+1;if(j<0||j>=mk.length)return;[mk[i],mk[j]]=[mk[j],mk[i]]}
-  renderMk();
-});
-$('mclear').addEventListener('click',()=>{mk.forEach(m=>m.url&&URL.revokeObjectURL(m.url));mk=[];$('mname').value='document';renderMk();say($('mmsg'),'')});
-
-const SIZES={a4:[595.28,841.89],letter:[612,792]};
-function safeText(font,s){let o='';for(const ch of s){if(ch==='\n'){o+=ch;continue}try{font.encodeText(ch);o+=ch}catch(e){o+=ch==='\t'?'    ':'?'}}return o}
-function imgToJpeg(f){
-  return new Promise((res,rej)=>{
-    const u=URL.createObjectURL(f),im=new Image();
-    im.onload=()=>{const k=Math.min(1,3000/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?b.arrayBuffer().then(buf=>res({buf,w:c.width,h:c.height})):rej(),'image/jpeg',.9)};
-    im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('image'))};im.src=u;
-  });
-}
-async function buildPdf(){
-  const {PDFDocument,StandardFonts,rgb}=PDFLib;
-  const doc=await PDFDocument.create();const font=await doc.embedFont(StandardFonts.Helvetica);
-  const fmt=$('mfmt').value,mar=+$('mmar').value,fs=+$('mfs').value;
-  for(const [n,m] of mk.entries()){
-    say($('mmsg'),'Conversion '+(n+1)+' / '+mk.length+' : '+m.f.name);
-    if(m.k==='pdf'){const src=await PDFDocument.load(await m.f.arrayBuffer(),{ignoreEncryption:true});(await doc.copyPages(src,src.getPageIndices())).forEach(p=>doc.addPage(p))}
-    else if(m.k==='img'){
-      const {buf,w,h}=await imgToJpeg(m.f);const im=await doc.embedJpg(buf);
-      let W,H;if(fmt==='fit'){W=w*.75+2*mar;H=h*.75+2*mar}else{[W,H]=SIZES[fmt];if(w>h)[W,H]=[H,W]}
-      const k=Math.min((W-2*mar)/w,(H-2*mar)/h);const pg=doc.addPage([W,H]);
-      pg.drawImage(im,{x:(W-w*k)/2,y:(H-h*k)/2,width:w*k,height:h*k});
-    }else{
-      let t=await m.f.text();if(/^html?$/.test(ext(m.f.name)))t=new DOMParser().parseFromString(t,'text/html').body.innerText||'';
-      const [W,H]=SIZES[fmt==='fit'?'a4':fmt],M=Math.max(mar,40),lh=fs*1.35,maxW=W-2*M;
-      const lines=[];
-      for(const raw of safeText(font,t.replace(/\r\n?/g,'\n')).split('\n')){
-        if(!raw){lines.push('');continue}
-        let cur='';for(const w of raw.split(/(\s+)/)){const tryL=cur+w;if(font.widthOfTextAtSize(tryL,fs)<=maxW){cur=tryL;continue}
-          if(cur.trim())lines.push(cur.trimEnd());cur=w.trimStart();
-          while(font.widthOfTextAtSize(cur,fs)>maxW){let i=cur.length;while(i>1&&font.widthOfTextAtSize(cur.slice(0,i),fs)>maxW)i--;lines.push(cur.slice(0,i));cur=cur.slice(i)}}
-        lines.push(cur.trimEnd());
-      }
-      let pg=null,y=0;
-      for(const l of lines){if(!pg||y<M){pg=doc.addPage([W,H]);y=H-M-fs}pg.drawText(l,{x:M,y,size:fs,font,color:rgb(0,0,0)});y-=lh}
-    }
-  }
-  return doc.save();
-}
-async function runMk(then){
-  if(!mk.length){say($('mmsg'),'Ajoute au moins un fichier.','err');return}
-  $('mgo').disabled=$('mtoed').disabled=true;
-  try{const bytes=await buildPdf();await then(bytes)}
-  catch(e){say($('mmsg'),'Échec de la conversion'+(e?.message==='image'?' : une image n’a pas pu être lue.':'.'),'err')}
-  $('mgo').disabled=$('mtoed').disabled=false;
-}
-const pdfName=()=>($('mname').value.trim()||'document').replace(/[\\/:*?"<>|]/g,'-').replace(/\.pdf$/i,'')+'.pdf';
-$('mgo').addEventListener('click',()=>runMk(b=>save(pdfName(),b,$('mmsg'))));
-$('mtoed').addEventListener('click',()=>runMk(async b=>{say($('mmsg'),'');await loadPdfs([new File([b],pdfName())]);show('ed')}));
-
-/* ---------- edit PDF ---------- */
-let srcs=[],pages=[],name='document.pdf',tool='pan',color='#000000',zoom=1,mode='doc',hist=[],redo=[],io=null,btok=0,zt=0,drag=null,ctx=null,scol='#000000';
-const SC=$('scroll'),PW=$('pagesWrap'),VM=$('vmsg');
-const COLS=['#000000','#1d4ed8','#dc2626','#16a34a','#facc15','#ffffff'];
-const FAM={s:"Helvetica,Arial,sans-serif",r:"'Times New Roman',Times,serif",m:"'Courier New',Courier,monospace"};
-const HINT={pan:'',edit:'Touche un texte encadré pour le modifier ou le supprimer.',add:'Touche la page à l’endroit où ajouter le texte.',hl:'Fais glisser sur la zone à surligner.',mask:'Fais glisser pour recouvrir une zone de la couleur du fond.',ink:'Dessine ou signe avec le doigt.',erase:'Touche un ajout (texte, trait, surlignage) pour l’effacer. Sur un texte modifié, l’original revient.'};
-const swatches=(el,get,set)=>{el.innerHTML=COLS.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Couleur ${c}"></button>`).join('');const upd=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===get()));el.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){set(b.dataset.c);upd()}});upd();return upd};
-swatches($('vsw'),()=>color,c=>color=c);
-const updS=swatches($('ssw'),()=>scol,c=>scol=c);
-
-dropzone($('edrop'),$('ein'),fs=>fs.length&&loadPdfs(fs));
-async function getPg(p){const S=srcs[p.s];return S.pg[p.i]??=await S.js.getPage(p.i+1)}
-async function loadPdfs(fs){
-  say($('emsg'),'Ouverture…');
-  try{
-    for(const f of fs){
-      const buf=await f.arrayBuffer();
-      const js=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;
-      const si=srcs.push({buf,js,pg:[],tc:[]})-1;
-      for(let i=0;i<js.numPages;i++)pages.push({s:si,i,rot:0,ops:[],sel:false});
-      if(srcs.length===1)name=f.name.replace(/\.pdf$/i,'')+'-modifié.pdf';
-    }
-    say($('emsg'),'');show('ed');openViewer();
-  }catch(e){say($('emsg'),'Ce fichier n’a pas pu être ouvert (PDF protégé ou abîmé).','err')}
-}
-function tabState(){$('ebar').hidden=!pages.length;$('edrop').style.display=pages.length?'none':'';$('esum').textContent=pages.length?name+' · '+pages.length+' page'+(pages.length>1?'s':''):''}
-function openViewer(){$('viewer').hidden=false;document.body.style.overflow='hidden';$('vname').textContent=name;setMode('doc');tabState()}
-function closeViewer(){$('viewer').hidden=true;document.body.style.overflow='';closeSheet();tabState()}
-$('vclose').addEventListener('click',closeViewer);
-$('eresume').addEventListener('click',openViewer);
-$('eclear').addEventListener('click',()=>{srcs.forEach(s=>s.js.destroy());srcs=[];pages=[];hist=[];redo=[];updUndo();PW.innerHTML='';tabState();say($('emsg'),'')});
-$('vmode').addEventListener('click',()=>setMode(mode==='doc'?'grid':'doc'));
-function setMode(m){
-  mode=m;closeSheet();
-  $('scroll').hidden=m!=='doc';$('gwrap').hidden=m==='doc';$('vtools').hidden=m!=='doc';$('gtools').hidden=m==='doc';$('zoomer').hidden=m!=='doc';
-  $('vmode').textContent=m==='doc'?'Pages':'Document';say(VM,m==='doc'?HINT[tool]:'Réordonne, pivote ou supprime les pages. Touche une page pour l’ouvrir.');
-  m==='doc'?buildDoc():renderGrid();
-}
-
-/* document view */
-const baseW=()=>Math.max(200,Math.min(SC.clientWidth-40,1000));
-async function buildDoc(){
-  const tok=++btok;io?.disconnect();
-  PW.innerHTML=pages.map((p,k)=>`<div class="dp" data-k="${k}"><canvas></canvas><svg xmlns="http://www.w3.org/2000/svg"></svg><span class="pn">${k+1}</span></div>`).join('');
-  io=new IntersectionObserver(es=>es.forEach(en=>{const d=en.target;d._vis=en.isIntersecting;if(d._vis){paint(d);if(tool==='edit')overlay(d)}else if(pages.length>6)free(d)}),{root:SC,rootMargin:'700px 0px'});
-  for(const d of PW.children){
-    const p=pages[+d.dataset.k],pg=await getPg(p);if(tok!==btok)return;
-    p._v1=pg.getViewport({scale:1,rotation:(pg.rotate+p.rot)%360});
-    d.style.aspectRatio=p._v1.width+'/'+p._v1.height;d.style.width=baseW()*zoom+'px';
-    d.querySelector('svg').setAttribute('viewBox',`0 0 ${p._v1.width} ${p._v1.height}`);
-    overlay(d);io.observe(d);
-  }
-}
-async function paint(d){
-  const p=pages[+d.dataset.k];if(!p?._v1||d.dataset.rz===String(zoom))return;
-  const z=zoom,pg=await getPg(p),v1=p._v1;
-  let s=d.clientWidth*(devicePixelRatio||1)/v1.width;s=Math.min(s,Math.sqrt(1.4e7/(v1.width*v1.height)));
-  const v=pg.getViewport({scale:s,rotation:v1.rotation}),nc=document.createElement('canvas');
-  nc.width=Math.floor(v.width);nc.height=Math.floor(v.height);
-  d._task?.cancel();d._task=pg.render({canvasContext:nc.getContext('2d'),viewport:v});
-  try{await d._task.promise}catch(e){return}
-  if(z!==zoom||!d.isConnected)return;
-  d.querySelector('canvas').replaceWith(nc);d._vr=v;d.dataset.rz=String(z);
-}
-function free(d){const c=d.querySelector('canvas');if(c.width){const n=document.createElement('canvas');c.replaceWith(n)}delete d.dataset.rz;d._vr=null}
-function setZoom(z,a){
-  z=Math.min(5,Math.max(.4,z));const f=z/zoom;zoom=z;const w=baseW()*z+'px';
-  for(const d of PW.children)d.style.width=w;
-  $('zl').textContent=Math.round(z*100)+'%';
-  if(a){SC.scrollLeft=(SC.scrollLeft+a.x)*f-a.x;SC.scrollTop=(SC.scrollTop+a.y)*f-a.y}
-  clearTimeout(zt);zt=setTimeout(()=>{for(const d of PW.children)if(d._vis)paint(d)},220);
-}
-$('zi').addEventListener('click',()=>setZoom(zoom*1.25,{x:SC.clientWidth/2,y:SC.clientHeight/2}));
-$('zo').addEventListener('click',()=>setZoom(zoom/1.25,{x:SC.clientWidth/2,y:SC.clientHeight/2}));
-$('zl').addEventListener('click',()=>setZoom(1));
-let pin=null;
-const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-SC.addEventListener('touchstart',e=>{if(e.touches.length===2){pin={d:dist(e.touches),z:zoom};drag=null}},{passive:true});
-SC.addEventListener('touchmove',e=>{if(pin&&e.touches.length===2){e.preventDefault();const r=SC.getBoundingClientRect();setZoom(pin.z*dist(e.touches)/pin.d,{x:(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,y:(e.touches[0].clientY+e.touches[1].clientY)/2-r.top})}},{passive:false});
-SC.addEventListener('touchend',e=>{if(e.touches.length<2)pin=null});
-document.addEventListener('gesturestart',e=>e.preventDefault());
-SC.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const r=SC.getBoundingClientRect();setZoom(zoom*Math.exp(-e.deltaY/200),{x:e.clientX-r.left,y:e.clientY-r.top})},{passive:false});
-addEventListener('resize',()=>{if(!$('viewer').hidden&&mode==='doc')setZoom(zoom)});
-
-/* text items of the original PDF */
-async function itemsOf(p){
-  const S=srcs[p.s];if(S.tc[p.i])return S.tc[p.i];
-  const pg=await getPg(p),tc=await pg.getTextContent();
-  const raw=tc.items.filter(t=>t.str&&t.str.trim()&&Math.abs(t.transform[1])<.01&&Math.abs(t.transform[2])<.01&&t.transform[0]>0&&t.transform[3]>0)
-    .map(t=>({x:t.transform[4],y:t.transform[5],w:t.width,size:t.transform[3],str:t.str,font:t.fontName,fam:{serif:'r',monospace:'m'}[tc.styles[t.fontName]?.fontFamily]||'s'}))
-    .sort((a,b)=>Math.abs(a.y-b.y)>a.size*.3?b.y-a.y:a.x-b.x);
-  const out=[];
-  for(const t of raw){
-    const c=out[out.length-1];
-    if(c&&Math.abs(c.y-t.y)<c.size*.3&&Math.abs(c.size-t.size)<.6&&t.x>=c.x+c.w-c.size*.3&&t.x-(c.x+c.w)<c.size*.8){
-      const gap=t.x-(c.x+c.w);c.str+=(gap>c.size*.18&&!/\s$/.test(c.str)&&!/^\s/.test(t.str)?' ':'')+t.str;c.w=t.x+t.w-c.x;
-    }else out.push({...t});
-  }
-  out.forEach(t=>t.str=t.str.replace(/\s+/g,' ').trim());
-  out.forEach(t=>{let top=t.y+t.size*.8,bot=t.y-t.size*.22;
-    for(const o of out){if(o===t||o.x>=t.x+t.w||o.x+o.w<=t.x)continue;
-      if(o.y>t.y+t.size*.3)top=Math.min(top,o.y-o.size*.22-.3);else if(o.y<t.y-t.size*.3)bot=Math.max(bot,o.y+o.size*.75+.3)}
-    top=Math.max(top,t.y+t.size*.6);bot=Math.min(bot,t.y-t.size*.08);t.box=[t.x-1,bot,t.w+2,top-bot]});
-  return S.tc[p.i]=out;
-}
-
-/* overlay */
-function txtSvg(o){const a=o.ang*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return `<text transform="matrix(${c},${s},${s},${-c},${o.x},${o.y})" font-size="${o.size}" font-family="${FAM[o.fam]}" font-weight="${o.bold?700:400}" fill="${o.c}">${o.text.split('\n').map((l,i)=>`<tspan x="0" dy="${i?o.size*1.2:0}">${esc(l)||'&#160;'}</tspan>`).join('')}</text>`}
-function opSvg(o,i){
-  if(o.t==='rect')return `<rect class="op" data-o="${i}" x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${o.c}"${o.hl?' fill-opacity=".4" style="mix-blend-mode:multiply"':''}/>`;
-  if(o.t==='ink')return `<polyline class="op" data-o="${i}" points="${o.pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="none" stroke="${o.c}" stroke-width="${o.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  if(o.t==='edit')return `<g class="op" data-o="${i}"><rect x="${o.box[0]}" y="${o.box[1]}" width="${o.box[2]}" height="${o.box[3]}" fill="${o.bg}"/>${o.text?txtSvg(o):''}</g>`;
-  return `<g class="op" data-o="${i}">${txtSvg(o)}</g>`;
-}
-function overlay(d,extra=''){
-  const p=pages[+d.dataset.k],v=p?._v1;if(!v)return;
-  let h=`<g transform="matrix(${v.transform.join(',')})">`+p.ops.map(opSvg).join('')+extra;
-  if(tool==='edit'){
-    const its=srcs[p.s].tc[p.i];
-    if(its){const done=new Set(p.ops.filter(o=>o.t==='edit').map(o=>o.src));its.forEach((t,j)=>{if(!done.has(j))h+=`<rect class="hit" data-t="${j}" x="${t.box[0]}" y="${t.box[1]}" width="${t.box[2]}" height="${t.box[3]}"/>`});
-      if(!its.length&&d._vis)say(VM,'Pas de texte modifiable sur la page '+(+d.dataset.k+1)+' (document scanné ?). Utilise « Masquer » puis « Ajouter du texte ».')}
-    else if(d._vis)itemsOf(p).then(()=>overlay(d)).catch(()=>{});
-  }
-  d.querySelector('svg').innerHTML=h+'</g>';
-}
-const dpOf=k=>PW.querySelector(`.dp[data-k="${k}"]`);
-const refresh=p=>{const d=dpOf(pages.indexOf(p));d&&overlay(d)};
-
-/* tools */
-document.querySelectorAll('#vtools [data-tool]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
-function setTool(t){
-  tool=t;closeSheet();
-  document.querySelectorAll('#vtools [data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));
-  SC.dataset.tool=t;SC.classList.toggle('drag',['hl','mask','ink'].includes(t));say(VM,HINT[t]);
-  for(const d of PW.children)overlay(d);
-}
-function toPdf(e,d,p){const r=d.getBoundingClientRect();return p._v1.convertToPdfPoint((e.clientX-r.left)*p._v1.width/r.width,(e.clientY-r.top)*p._v1.height/r.height)}
-function colAt(d,p,ux,uy){
-  const c=d.querySelector('canvas'),v=d._vr;if(!v||!c.width)return[255,255,255];
-  const [x,y]=v.convertToViewportPoint(ux,uy);
-  try{return [...c.getContext('2d').getImageData(Math.max(0,Math.min(c.width-1,Math.round(x))),Math.max(0,Math.min(c.height-1,Math.round(y))),1,1).data].slice(0,3)}catch(e){return[255,255,255]}
-}
-const hex=a=>'#'+a.map(n=>n.toString(16).padStart(2,'0')).join('');
-function bgOf(d,p,b){const [x,y,w,h]=b,pts=[[x-1.5,y+h/2],[x+w+1.5,y+h/2],[x+w/2,y-1.5],[x+w/2,y+h+1.5]].map(q=>colAt(d,p,q[0],q[1]));pts.sort((a,b)=>(b[0]+b[1]+b[2])-(a[0]+a[1]+a[2]));return hex(pts[1])}
-function pushHist(p){hist.push({p,ops:JSON.stringify(p.ops)});redo=[];updUndo()}
-function updUndo(){$('vundo').disabled=!hist.length;$('vredo').disabled=!redo.length}
-$('vundo').addEventListener('click',()=>{const h=hist.pop();if(!h)return;redo.push({p:h.p,ops:JSON.stringify(h.p.ops)});h.p.ops=JSON.parse(h.ops);refresh(h.p);updUndo()});
-$('vredo').addEventListener('click',()=>{const h=redo.pop();if(!h)return;hist.push({p:h.p,ops:JSON.stringify(h.p.ops)});h.p.ops=JSON.parse(h.ops);refresh(h.p);updUndo()});
-
-SC.addEventListener('pointerdown',e=>{
-  const svg=e.target.closest('.dp svg');if(!svg||tool==='pan'||pin)return;
-  const d=svg.parentNode,k=+d.dataset.k,p=pages[k],pt=toPdf(e,d,p);
-  const op=e.target.closest('[data-o]'),oi=op?+op.dataset.o:-1,o=p.ops[oi];
-  if(tool==='edit'){const h=e.target.closest('.hit');if(h)openSheet({k,j:+h.dataset.t});else if(o&&(o.t==='edit'||o.t==='text'))openSheet({k,oi});return}
-  if(tool==='add'){if(o&&(o.t==='edit'||o.t==='text'))openSheet({k,oi});else openSheet({k,pt});return}
-  if(tool==='erase'){if(o){pushHist(p);p.ops.splice(oi,1);overlay(d)}return}
-  e.preventDefault();svg.setPointerCapture(e.pointerId);
-  drag={d,p,a:pt,pts:[pt],id:e.pointerId,bg:tool==='mask'?hex(colAt(d,p,pt[0],pt[1])):null};
-});
-function dragOp(){
-  const {a,pts}=drag,b=pts[pts.length-1];
-  if(tool==='ink')return{t:'ink',pts,c:color,w:2};
-  const r={t:'rect',x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:Math.abs(a[0]-b[0]),h:Math.abs(a[1]-b[1])};
-  return tool==='hl'?{...r,hl:1,c:color==='#000000'||color==='#ffffff'?'#facc15':color}:{...r,c:drag.bg};
-}
-SC.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(pin){drag=null;return}drag.pts.push(toPdf(e,drag.d,drag.p));overlay(drag.d,opSvg(dragOp(),-1))});
-const endDrag=e=>{
-  if(!drag||e.pointerId!==drag.id)return;const o=dragOp(),{d,p}=drag;drag=null;
-  if(o.t==='ink'?o.pts.length>1:o.w>2&&o.h>2){pushHist(p);p.ops.push(o)}
-  overlay(d);
-};
-SC.addEventListener('pointerup',endDrag);SC.addEventListener('pointercancel',e=>{drag=null;for(const d of PW.children)overlay(d)});
-
-/* text sheet */
-function openSheet(c){
-  ctx=c;const p=pages[c.k];let v;
-  if(c.j!=null){
-    const t=srcs[p.s].tc[p.i][c.j];let bold=false;
-    try{bold=/bold|black|heavy|semibold|demi/i.test(srcs[p.s].pg[p.i].commonObjs.get(t.font)?.name||'')}catch(e){}
-    v={text:t.str,size:Math.round(t.size*2)/2,fam:t.fam,bold,c:'#000000'};
-  }else if(c.oi!=null)v=p.ops[c.oi];
-  else v={text:'',size:+$('ssz').value||14,fam:$('sfam').value,bold:$('sbold').checked,c:color};
-  $('stx').value=v.text;$('ssz').value=v.size;$('sfam').value=v.fam;$('sbold').checked=v.bold;scol=v.c;updS();
-  $('sdel').hidden=c.pt!=null;$('sheet').hidden=false;$('stx').focus();
-}
-function closeSheet(){ctx=null;$('sheet').hidden=true}
-$('scancel').addEventListener('click',closeSheet);
-function applySheet(del){
-  if(!ctx)return;const {k}=ctx,p=pages[k],d=dpOf(k);
-  const f={text:del?'':$('stx').value.replace(/\s+$/,''),size:Math.max(4,Math.min(96,+$('ssz').value||12)),fam:$('sfam').value,bold:$('sbold').checked,c:scol};
-  if(ctx.j!=null){
-    const t=srcs[p.s].tc[p.i][ctx.j],box=[...t.box];
-    if(!del&&f.text===t.str){closeSheet();return}
-    pushHist(p);p.ops.push({t:'edit',src:ctx.j,x:t.x,y:t.y,ang:0,box,bg:d?bgOf(d,p,box):'#ffffff',...f});
-  }else if(ctx.oi!=null){
-    pushHist(p);const o=p.ops[ctx.oi];
-    if(o.t==='text'&&!f.text)p.ops.splice(ctx.oi,1);else Object.assign(o,f);
-  }else if(f.text){
-    const a=p._v1.rotation,r=a*Math.PI/180;
-    pushHist(p);p.ops.push({t:'text',x:ctx.pt[0]+Math.sin(r)*f.size*.8,y:ctx.pt[1]-Math.cos(r)*f.size*.8,ang:a,...f});
-  }
-  closeSheet();d&&overlay(d);
-}
-$('sok').addEventListener('click',()=>applySheet(false));
-$('sdel').addEventListener('click',()=>applySheet(true));
-
-/* page grid */
-async function thumb(p,cv,w){
-  const pg=await getPg(p),v0=pg.getViewport({scale:1});
-  const v=pg.getViewport({scale:w/v0.width*(devicePixelRatio||1)});
-  cv.width=v.width;cv.height=v.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;
-}
-function renderGrid(){
-  const ns=pages.filter(p=>p.sel).length;
-  $('gsum').textContent=pages.length+' page'+(pages.length>1?'s':'')+(ns?' · '+ns+' sélectionnée'+(ns>1?'s':''):'');
-  $('gext').disabled=!ns;$('gall').textContent=ns===pages.length?'Tout désélectionner':'Tout sélectionner';
-  $('egrid').innerHTML=pages.map((p,k)=>`<div class="pg${p.sel?' sel':''}"><div class="th" data-o="${k}"><canvas id="c${k}" style="transform:rotate(${p.rot}deg)"></canvas></div><div class="n"><span>Page ${k+1}${p.ops.length?' · modifiée':''}</span><label><input type="checkbox" data-c="${k}" ${p.sel?'checked':''} aria-label="Sélectionner"></label></div><div class="act"><button data-l="${k}" aria-label="Avancer">←</button><button data-r="${k}" aria-label="Pivoter">⟳</button><button data-x="${k}" aria-label="Supprimer">✕</button><button data-g="${k}" aria-label="Reculer">→</button></div></div>`).join('');
-  pages.forEach((p,k)=>thumb(p,$('c'+k),130).catch(()=>{}));
-}
-$('gall').addEventListener('click',()=>{const all=pages.every(p=>p.sel);pages.forEach(p=>p.sel=!all);renderGrid()});
-$('egrid').addEventListener('click',e=>{
-  const t=e.target.closest('[data-o],[data-l],[data-r],[data-x],[data-g],[data-c]');if(!t)return;const d=t.dataset;
-  if(d.o!=null){const k=+d.o;setMode('doc');setTimeout(()=>dpOf(k)?.scrollIntoView({block:'start'}),60);return}
-  if(d.c!=null){pages[+d.c].sel=t.checked;return renderGrid()}
-  const k=+(d.l??d.r??d.x??d.g);
-  if(d.r!=null)pages[k].rot=(pages[k].rot+90)%360;
-  if(d.x!=null)pages.splice(k,1);
-  if(d.l!=null&&k>0)[pages[k-1],pages[k]]=[pages[k],pages[k-1]];
-  if(d.g!=null&&k<pages.length-1)[pages[k+1],pages[k]]=[pages[k],pages[k+1]];
-  renderGrid();tabState();
-});
-
-/* export */
-const rgbOf=h=>PDFLib.rgb(parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255);
-async function exportPdf(list){
-  const {PDFDocument,StandardFonts,degrees,BlendMode,LineCapStyle}=PDFLib;
-  const out=await PDFDocument.create(),cache={},F={};
-  const font=async(f,b)=>F[f+b]??=await out.embedFont(StandardFonts[{s:b?'HelveticaBold':'Helvetica',r:b?'TimesRomanBold':'TimesRoman',m:b?'CourierBold':'Courier'}[f]]);
-  const txt=async(pg,o)=>{const fo=await font(o.fam,!!o.bold);pg.drawText(o.text.split('\n').map(l=>safeText(fo,l)).join('\n'),{x:o.x,y:o.y,size:o.size,font:fo,color:rgbOf(o.c),rotate:degrees(o.ang||0),lineHeight:o.size*1.2})};
-  for(const p of list){
-    cache[p.s]??=await PDFDocument.load(srcs[p.s].buf,{ignoreEncryption:true});
-    const [pg]=await out.copyPages(cache[p.s],[p.i]);out.addPage(pg);
-    for(const o of p.ops){
-      if(o.t==='rect')pg.drawRectangle({x:o.x,y:o.y,width:o.w,height:o.h,color:rgbOf(o.c),...(o.hl?{opacity:.4,blendMode:BlendMode.Multiply}:{})});
-      else if(o.t==='ink')pg.drawSvgPath(o.pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(2)+' '+(-q[1]).toFixed(2)).join(' '),{x:0,y:0,borderColor:rgbOf(o.c),borderWidth:o.w,borderLineCap:LineCapStyle.Round});
-      else{if(o.t==='edit')pg.drawRectangle({x:o.box[0],y:o.box[1],width:o.box[2],height:o.box[3],color:rgbOf(o.bg)});if(o.text)await txt(pg,o)}
-    }
-    if(p.rot)pg.setRotation(degrees((pg.getRotation().angle+p.rot)%360));
-  }
-  return out.save();
-}
-async function runEx(list,fn){
-  $('vsave').disabled=true;say(VM,'Préparation du PDF…');
-  try{await save(fn,await exportPdf(list),VM)}catch(e){say(VM,'Échec de la création du PDF.','err')}
-  $('vsave').disabled=false;
-}
-$('vsave').addEventListener('click',()=>{closeSheet();pages.length&&runEx(pages,name)});
-$('gext').addEventListener('click',()=>runEx(pages.filter(p=>p.sel),name.replace(/\.pdf$/,'')+'-extrait.pdf'));
-}
-</script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>
